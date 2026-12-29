@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>TongSIM 资产检索</title>
+<style>
+:root{--navy:#12263c;--ink:#172b42;--soft:#586b80;--muted:#758598;--line:#dce3ea;--tint:#f4f6f9;--red:#bc2634;--paper:white;--side:clamp(340px,28vw,456px);--pad:clamp(20px,2.3vw,46px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--tint);font:14px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{background:transparent;border:0;padding:0}button:disabled{cursor:default;opacity:.4}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5794d6;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p,dl,dt,dd,ul{margin:0}h2{font-size:17px}h3{font-size:14px}svg{width:18px;height:18px;flex:none;display:inline-block;vertical-align:middle;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.row{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}.muted{color:var(--soft)}.ellipsis{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.icon{width:31px;height:31px;display:grid;place-items:center;border-radius:5px;flex-shrink:0;color:var(--soft)}.icon:not(:disabled):hover{color:var(--ink);background:#e8edf2}
+.top{height:68px;flex-shrink:0;background:var(--navy);padding:0 var(--pad);color:#fff}
+.top h1{font-size:20px;font-weight:600;gap:12px;letter-spacing:.02em}.brand{font-size:23px;letter-spacing:-.4px;font-weight:700}.mark{height:34px;width:34px;stroke:none}.index{gap:20px;font-size:13px;color:#d4dfeb}.index time{color:#b6c6d6;font-size:12px;padding-left:20px;border-left:1px solid #ffffff33}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) var(--side);min-height:0}
+.library{min-width:0;min-height:0;display:flex;flex-direction:column}
+.controls{background:var(--paper);border-bottom:1px solid var(--line);padding:0 var(--pad) 16px;flex:none;max-height:48%;overflow:auto}
+.nav{display:flex;gap:clamp(16px,2vw,36px);border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.nav button{height:55px;font-size:14px;color:var(--soft);white-space:nowrap;border-bottom:3px solid transparent;display:flex;gap:7px;align-items:center;padding-top:3px}
+.nav .count{font-size:12px;font-weight:500;color:#748599}
+.nav button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+.nav button[aria-pressed=true] .count,.nav button:hover{color:var(--red)}
+.search{display:flex;margin:18px 0 13px;gap:12px;height:45px}
+.field{flex:1;min-width:0;border:1px solid #c8d3de;border-radius:7px;display:flex;align-items:center;padding:0 12px;gap:10px;color:var(--soft)}
+.field:focus-within{border-color:#758aa0;box-shadow:0 0 0 3px #1745720e}
+.field input{flex:1;min-width:0;width:100%;border:0;background:none;font-size:15px;color:var(--ink);padding:0;outline:none}input::placeholder{color:#8291a2}
+kbd{color:#7e8fa1;font:13px monospace;border:1px solid var(--line);background:#f9fafc;border-radius:4px;padding:1px 7px}
+.primary{border-radius:6px;background:var(--red);color:#fff;font-weight:600;padding:0 28px}.primary:hover{background:#a91d2d}
+.facets{display:flex;align-items:baseline;gap:15px;font-size:13px}
+.facets>strong{white-space:nowrap}.options{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;flex:1}
+.options button,.tag{background:#f1f4f8;color:#42576d;border-radius:5px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:13px}
+.options button[aria-pressed=true]{color:#fff;background:#233e5a}
+.options button:hover:not([aria-pressed=true]),.tag:hover{background:#e3eaf1;color:var(--navy)}
+.options button small{font-size:11px;opacity:.8}.options button svg{height:14px;width:14px}
+.link{font-size:13px;color:var(--red);white-space:nowrap}.link:hover{text-decoration:underline}
+.tools{padding:15px var(--pad) 13px;flex:none}.tools h2{font-size:15px}.total{font-size:13px;color:var(--soft)}.tools select{border:none;background:transparent;color:var(--soft);font-size:13px;margin-right:5px;padding:3px}
+.switch{border-radius:6px;border:1px solid var(--line);gap:0;background:#fff;overflow:hidden}.switch .icon{border-radius:0;width:35px;height:29px}.switch [aria-pressed=true]{background:#e2e9f0;color:var(--ink)}.switch svg{height:16px;width:16px}
+.scroller{flex:1;min-height:0;overflow:auto;padding:2px var(--pad) 18px;overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:15px}
+.card{position:relative;display:block;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden;min-width:0;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#9caebf;box-shadow:0 3px 10px #192c4410}.card[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.poster{display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(150deg,#eef2f5,#e2e8ef);aspect-ratio:1.55;min-width:0}
+.poster img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;display:block;position:absolute;inset:0}
+.placeholder{color:#71859a;display:grid;justify-items:center;gap:5px;font-size:12px}.placeholder svg{width:34px;height:34px;stroke-width:1.2}
+.assetmark{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;background:#ffffffed;color:#394e65;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;box-shadow:0 1px 4px #0001}.assetmark svg{width:13px;height:13px}
+.selected{position:absolute;right:9px;top:9px;width:21px;height:21px;background:var(--red);color:#fff;display:grid;place-items:center;border-radius:50%}.selected svg{width:15px;height:15px;stroke-width:2.6}.card[aria-pressed=false] .selected{display:none}
+.caption{display:grid;padding:11px 13px 12px;gap:2px;min-width:0}.caption strong{font-size:15px;font-weight:600}.caption .sub{font-size:12px;color:var(--soft)}
+.abilities{display:flex;align-items:center;gap:5px;margin-top:7px;min-width:0;height:21px;overflow:hidden}
+.ability{display:inline-block;color:#30605a;background:#e7f3f0;font-size:12px;line-height:21px;border-radius:4px;padding:0 7px;white-space:nowrap}.extra{font-size:12px;color:var(--soft);white-space:nowrap}.none{font-size:12px;color:var(--muted)}
+.grid.list{grid-template-columns:minmax(0,1fr);gap:7px}.list .card{display:flex;align-items:center;gap:14px;padding:8px 10px}.list .poster{width:85px;aspect-ratio:1.3;flex:none;border-radius:5px}.list .caption{flex:1;padding:0}.list .assetmark,.list .selected,.list .placeholder span{display:none}.list .abilities{height:22px;margin-top:2px}
+.pager{padding:12px var(--pad);border-top:1px solid var(--line);background:white;flex:none;font-size:13px;color:var(--soft);min-height:53px}
+.pages{gap:4px}.pages button{display:grid;place-items:center;min-width:30px;height:30px;border-radius:5px;padding:0 5px}.pages button:hover:not(:disabled){background:#edf1f5}.pages [aria-current=page]{background:var(--navy)!important;color:white}.pages svg{width:16px}
+aside{border-left:1px solid var(--line);background:#fff;overflow:auto;min-width:0;overscroll-behavior:contain}
+.asideHead{height:56px;border-bottom:1px solid var(--line);padding:0 22px;background:#fff;position:sticky;top:0;z-index:1}.asideHead h2{font-size:16px}.pending{font-size:12px;line-height:23px;padding:1px 8px;color:#98601a;background:#fff4e0;border-radius:5px}
+.detail{padding:20px 22px 32px;overflow-wrap:anywhere}.detail .poster{border-radius:8px;aspect-ratio:1.57;width:100%}.detail .poster img{object-fit:contain}.zoom{position:absolute;background:white;bottom:10px;right:10px;box-shadow:0 1px 6px #12263c15}.detail h3.name{font-size:20px;line-height:1.35;margin-top:16px}.code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 13px;margin-top:10px;font-size:13px}.kv dt{color:var(--soft)}.kv dd{overflow-wrap:anywhere}
+.block{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.copy{border-radius:4px;color:var(--red);font-size:13px;gap:5px}.copy svg{width:15px;height:15px}.copy:hover{text-decoration:underline}.path{margin:9px 0 0;padding:10px 12px;background:var(--tint);border-radius:6px;color:#31475f;user-select:all}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tag{font-size:12px;padding:3px 9px;word-break:break-all}
+.proof{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 10px;margin-top:10px;font-size:13px}.proof dd{line-height:1.65}
+small.hint,.hint{display:block;color:var(--soft);font-size:12px;line-height:1.7;margin-top:8px}.note{background:#fff7eb;border-left:3px solid #d69c46;color:#73501e;padding:10px 12px;margin-top:14px;font-size:13px;line-height:1.65}.note ul{padding-left:16px;margin-top:6px}
+details{border-bottom:1px solid var(--line);font-size:13px;padding:11px 0}summary{cursor:pointer;font-weight:600}details ul{padding-left:18px;color:var(--soft);line-height:1.75;margin-top:7px}
+.empty{text-align:center;padding:45px 20px;color:var(--soft)}.empty svg{display:block;width:38px;height:38px;margin:0 auto 10px;color:#8194a7;stroke-width:1.3}.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}.empty button{margin-top:14px}
+#notice{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);max-width:85vw;background:var(--ink);color:white;border-radius:7px;padding:10px 17px;z-index:10;box-shadow:0 4px 16px #0002}
+dialog{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:16px;max-width:90vw;width:780px;max-height:90vh}dialog::backdrop{background:#071324b8}dialog .poster{aspect-ratio:auto;height:min(65vh,650px);margin-top:12px;border-radius:6px}
+#shade,#closeAside{display:none}
+@media(min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:18px}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}.nav{gap:16px}.facets{gap:8px}.options button{padding:5px 8px}}
+@media(max-width:940px){
+main{display:block;position:relative}.library{height:100%}aside{display:none;position:fixed;inset:0 0 0 auto;width:min(440px,95vw);box-shadow:-10px 0 38px #12263c20;z-index:5}
+body.drawer aside{display:block}body.drawer #shade{display:block;position:fixed;inset:0;background:#0b1f3580;z-index:4}#closeAside{display:grid}
+}
+@media(max-width:660px){
+:root{--pad:14px}.top{height:57px}.top h1{font-size:16px;gap:8px}.brand{font-size:19px}.mark{height:28px;width:28px}.index time{display:none}.index{font-size:12px}.nav{gap:18px}.nav button{font-size:13px;height:44px}.nav .count{display:none}
+.controls{padding-bottom:11px}.search{margin:12px 0 10px;height:41px;gap:7px}.primary{padding:0 15px}.field{padding:0 10px;gap:7px}.field input{font-size:14px}kbd,.facets>strong{display:none}.facets{align-items:baseline}.options button{padding:4px 8px;font-size:12px}.options button small{display:none}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.caption{padding:9px}.caption strong{font-size:14px}.ability{font-size:11px;padding:0 5px}.assetmark{left:6px;top:6px;font-size:10px}.assetmark svg{display:none}.selected{right:5px;top:5px;width:18px;height:18px}
+.tools{padding-block:11px}.tools select{font-size:12px;max-width:95px}.tools .row{gap:5px}.tools h2{font-size:14px}.total{font-size:12px}.pages button{min-width:27px}.pages{gap:1px}.pager{padding-block:8px;justify-content:center}.pager>span{display:none}.list .poster{width:64px}.list .card{gap:9px}.asideHead,.detail{padding-inline:16px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 6c0-4 18-4 18 0v12c0 4-18 4-18 0Zm0 0c0 4 18 4 18 0M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="i-bp" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1.2"/><rect x="14" y="15" width="7" height="6" rx="1.2"/><path d="M10 6h5q3 0 3 3v6M6 9v6q0 3 3 3h5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H5Q3 3 3 5v9q0 1 1 1h1"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-8 8m-3 10H3v-7m0 7 8-8"/></symbol>
+</svg>
+<header class="top row spread">
+<h1 class="row"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path fill="#e23746" d="M18 1 34 9 18 17 2 9Z"/><path fill="#fff" d="M2 12 16.5 19.5V35L2 27.6Z"/><path fill="#a7bdd3" d="M19.5 19.5 34 12v15.6L19.5 35Z"/></svg><span class="brand">TongSIM</span> 资产检索</h1>
+<div class="row index"><span class="row"><svg><use href="#i-box"/></svg>离线索引</span><time id="time"></time></div>
+</header>
+<main>
+<section class="library" aria-label="资产目录">
+<div class="controls">
+<nav class="nav" id="nav" aria-label="资产范围"></nav>
+<form id="search" class="search" role="search">
+<div class="field"><svg><use href="#i-search"/></svg><input id="q" autocomplete="off" spellcheck="false" placeholder="搜索中文名、资产名或 UE 路径" aria-label="搜索中文名、资产名或 UE 路径"><kbd id="shortcut">/</kbd><button type="button" class="icon" id="clear" title="清空搜索" aria-label="清空搜索" hidden><svg><use href="#i-x"/></svg></button></div>
+<button class="primary">搜索</button>
+</form>
+<div class="facets"><strong>交互线索</strong><div id="options" class="options" role="group" aria-label="交互能力，同时满足已选条件"></div><button class="link" id="reset">重置</button></div>
+</div>
+<div class="tools row spread"><div class="row"><h2>检索结果</h2><span class="total" id="total" role="status"></span></div>
+<div class="row"><select id="sort" aria-label="排序方式"><option value="auto">默认排序</option><option value="title">按名称排序</option><option value="thumb">有图优先</option></select>
+<div class="row switch"><button id="gridBtn" class="icon" title="网格视图" aria-label="网格视图" aria-pressed="true"><svg><use href="#i-grid"/></svg></button><button id="listBtn" class="icon" title="列表视图" aria-label="列表视图" aria-pressed="false"><svg><use href="#i-list"/></svg></button></div></div></div>
+<div class="scroller" id="results"><div id="grid" class="grid"></div><div id="empty" class="empty" hidden></div></div>
+<nav class="pager row spread" aria-label="翻页"><span id="range"></span><div class="row pages" id="pages"></div></nav>
+</section>
+<button id="shade" aria-label="收起详情" tabindex="-1"></button>
+<aside id="aside" aria-label="资产详情"><div class="asideHead row spread"><h2>资产详情</h2><div class="row"><span id="pending" class="pending" hidden>待验收</span><button class="icon" id="closeAside" aria-label="收起详情"><svg><use href="#i-x"/></svg></button></div></div><div id="detail" class="detail"></div></aside>
+</main>
+<div id="notice" role="status" hidden></div>
+<dialog id="viewer" aria-labelledby="viewName"><div class="row spread"><h2 id="viewName" class="ellipsis"></h2><button class="icon" id="closeView" aria-label="关闭预览"><svg><use href="#i-x"/></svg></button></div><div id="viewImg"></div></dialog>
+<script type="application/json" id="data">__CATALOG_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString("zh-CN");
+function el(tag,cls="",text=""){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=="" && text!=null)n.textContent=String(text);return n}
+function icon(name){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");use.setAttribute("href","#i-"+name);svg.setAttribute("aria-hidden","true");svg.append(use);return svg}
+function btn(text,cls,fn,hint){const b=el("button",cls,text);b.type="button";b.onclick=fn;if(hint){b.title=hint;b.setAttribute("aria-label",hint)}return b}
+function ib(name,hint,fn){const b=btn("","icon",fn,hint);b.append(icon(name));return b}
+const strings=v=>Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()):typeof v==="string"&&v.trim()?[v]:[];
+const fold=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[\s_.\\/-]+/gu,"");
+const kinds={object:"仿真物体 BP",interactive:"有交互线索",bp:"全部蓝图",mesh:"静态网格",all:"所有资产",unknown:"类型未解析"};
+const typeName=k=>({object:"仿真物体",bp:"蓝图",mesh:"静态网格",other:"其他资产",unknown:"待识别"})[k]||"其他资产";
+const isBP=k=>k==="object"||k==="bp";
+const mark=k=>isBP(k)?"bp":k==="mesh"?"cube":"grid";
+const media=matchMedia("(max-width: 940px)");
+const fmtPath=s=>String(s||"").split("/").filter(Boolean).slice(-2,-1).join("");
+const thumbOf=v=>typeof v==="string"&&/^thumbs\/(?:[\w-]+\/)*[\w. -]+\.(?:png|jpe?g|webp|bmp)$/i.test(v)?v:"";
+const query=new URLSearchParams(location.hash.slice(1)),pageSize=24;
+const state={kind:Object.hasOwn(kinds,query.get("kind"))?query.get("kind"):"object",facets:new Set(),page:1,list:false,expanded:false,selected:null};
+let data,all=[],hits=[],labels=new Map(),noticeTimer,searchTimer,composing=false,originCard=null;
+const collator=new Intl.Collator("zh-CN",{numeric:true,sensitivity:"base"});
+function notify(msg){$("notice").textContent=msg;$("notice").hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").hidden=true,2300)}
+function showEmpty(box,title,body,action=false){
+ box.hidden=false;box.replaceChildren(icon("search"),el("strong","",title),el("p","",body));
+ if(action)box.append(btn("重置筛选","link",reset));
+}
+function record(item,i){
+ const tags=strings(item.tags),cn=/[\u3400-\u9fff]/u.test(tags[0]||"")?tags[0]:"",ev=Object.entries(item.evidence||{}).filter(([,v])=>strings(v).length);
+ for(const [k] of ev)if(!labels.has(k))labels.set(k,k);
+ return {item,i,tags,cn,title:cn||item.name,ev,keys:ev.map(([k])=>k),thumb:thumbOf(item.thumb)};
+}
+function score(r,terms){
+ if(!terms.length)return 0;
+ if(!r.search)r.search=[fold(r.item.name),r.tags.map(fold),fold(r.item.path)];
+ const [n,t,p]=r.search;let points=0;
+ for(const word of terms){
+  if(n===word)points+=120;
+  else if(t.includes(word))points+=110;
+  else if(n.startsWith(word))points+=90;
+  else if(n.includes(word))points+=75;
+  else if(t.some(x=>x.includes(word)))points+=60;
+  else if(p.includes(word))points+=15;
+  else return -1;
+ }
+ return points;
+}
+function scope(k,selection){return selection==="all"||k===selection||(selection==="bp"&&isBP(k))}
+function nav(){
+ const counts={object:0,interactive:0,bp:0,mesh:0,unknown:0,all:all.length};
+ for(const {item} of all){if(isBP(item.kind))counts.bp++;if(item.kind==="object"){counts.object++;if(Object.keys(item.evidence||{}).length)counts.interactive++}if(item.kind==="mesh")counts.mesh++;if(item.kind==="unknown")counts.unknown++}
+ for(const [key,label] of Object.entries(kinds)){
+  if(key==="unknown"&&!counts.unknown&&state.kind!==key)continue;
+  const b=btn(label,"",()=>{state.kind=key;state.facets.clear();run()});
+  b.dataset.kind=key;b.append(el("span","count",fmt(counts[key])));$("nav").append(b);
+ }
+}
+function filters(counts){
+ const host=$("options");host.replaceChildren();
+ const every=btn("全部","",()=>{state.facets.clear();run()});every.setAttribute("aria-pressed",!state.facets.size);host.append(every);
+ const cap=innerWidth<660?4:innerWidth<1250?5:7;
+ const options=[...labels].filter(([k])=>counts.get(k)||state.facets.has(k));
+ if(!options.length)host.append(el("span","none","当前范围未提取到交互证据"));
+ options.forEach(([k,label],index)=>{
+  const on=state.facets.has(k);
+  if(!state.expanded&&index>=cap&&!on)return;
+  const b=btn(label,"",()=>{on?state.facets.delete(k):state.facets.add(k);run()});
+  if(on)b.prepend(icon("check"));b.setAttribute("aria-pressed",on);
+  b.title="多选时需同时具备所有已选能力";b.append(el("small","",fmt(counts.get(k)||0)));host.append(b)
+ });
+ if(options.length>cap)host.append(btn(state.expanded?"收起":"更多","",()=>{state.expanded=!state.expanded;filters(counts)}));
+ if(state.facets.size>1)host.append(el("span","none","同时满足 "+state.facets.size+" 项"));
+}
+function run(){
+ clearTimeout(searchTimer);const terms=[...new Set($("q").value.trim().split(/\s+/u).map(fold).filter(Boolean))];
+ $("clear").hidden=!$("q").value;$("shortcut").hidden=!$("clear").hidden;
+ for(const b of $("nav").children)b.setAttribute("aria-pressed",state.kind===b.dataset.kind);
+ const counts=new Map(),chosen=[...state.facets];hits=[];
+ for(const r of all){
+  if(!(state.kind==="interactive"?r.item.kind==="object"&&r.keys.length:scope(r.item.kind,state.kind))||!chosen.every(k=>r.keys.includes(k)))continue;
+  r.score=score(r,terms);if(r.score<0)continue;
+  hits.push(r);for(const k of r.keys)counts.set(k,(counts.get(k)||0)+1);
+ }
+ const order=$("sort").value;
+ if(order==="title")hits.sort((a,b)=>collator.compare(a.title,b.title)||a.i-b.i);
+ else if(terms.length||order==="thumb")hits.sort((a,b)=>(order==="thumb"?(+!!b.thumb)-(+!!a.thumb):0)||b.score-a.score||a.i-b.i);
+ filters(counts);$("total").textContent=fmt(hits.length)+" 项";
+ page(1);
+}
+function reset(){
+ state.kind=data.stats?.object?"object":data.stats?.bp?"bp":"all";state.expanded=false;state.facets.clear();$("q").value="";$("sort").value="auto";run();
+}
+function poster(r,large=false,viewer=false){
+ const p=el("span","poster");
+ function fallback(msg){const box=el("span","placeholder");box.append(icon(mark(r.item.kind)),el("span","",msg));p.replaceChildren(box)}
+ if(!r.thumb){fallback("暂无缩略图");return p}
+ const img=el("img");img.alt=r.item.name;img.title=r.item.embedded?"资产包内嵌缩略图":"按蓝图名称匹配的历史缩略图，外观以实际资产为准";img.decoding="async";img.loading=large?"eager":"lazy";img.onerror=()=>fallback("预览图不可用");
+ img.src=r.thumb;p.style.background="#fff";p.append(img);
+ if(large&&!viewer){
+  const zoom=ib("expand","放大预览",()=>{$("viewName").textContent=r.item.name;$("viewImg").replaceChildren(poster(r,true,true));$("viewer").showModal()});
+  zoom.classList.add("zoom");p.append(zoom)
+ }
+ return p;
+}
+function card(r){
+ const a=r.item,b=btn("","card",()=>select(r,b,true));
+ b.setAttribute("aria-pressed","false");b.title=a.name+"\n"+a.path;
+ const cover=poster(r),kind=el("span","assetmark",typeName(a.kind)),tick=el("span","selected");
+ kind.prepend(icon(mark(a.kind)));tick.append(icon("check"));
+ const caption=el("span","caption"),head=el("strong","ellipsis",r.title),sub=el("span","sub ellipsis",state.list?a.path:r.cn?a.name:fmtPath(a.path)||a.cls);
+ const abilities=el("span","abilities"),max=state.list?5:2;
+ for(const k of r.keys.slice(0,max))abilities.append(el("span","ability",labels.get(k)));
+ if(r.keys.length>max)abilities.append(el("span","extra","+"+(r.keys.length-max)));
+ if(!r.keys.length)abilities.append(el("span","none ellipsis",isBP(a.kind)?"未提取到交互证据":a.cls));
+ caption.append(head,sub,abilities);b.append(cover,kind,tick,caption);return b;
+}
+function page(num){
+ const n=Math.ceil(hits.length/pageSize),off=(num-1)*pageSize,rows=hits.slice(off,off+pageSize);
+ state.page=num;state.selected=null;$("results").scrollTop=0;$("grid").classList.toggle("list",state.list);
+ $("grid").replaceChildren(...rows.map(card));$("empty").hidden=!!rows.length;
+ if(rows.length)select(rows[0],$("grid").firstElementChild,false);
+ else {
+  showEmpty($("empty"),"没有匹配的资产","可减少关键词，取消交互能力筛选，或切换至所有资产。",true);
+  $("detail").replaceChildren(el("div","empty","选择一项资产查看详情"));$("pending").hidden=true;
+ }
+ $("range").textContent=rows.length?fmt(off+1)+"–"+fmt(off+rows.length)+" / "+fmt(hits.length)+" 项":"0 项";
+ const host=$("pages");host.replaceChildren();if(!n)return;
+ const prev=ib("left","上一页",()=>page(num-1)),next=ib("right","下一页",()=>page(num+1));
+ prev.disabled=num<=1;next.disabled=num>=n;host.append(prev);
+ const nums=[...new Set([1,num-1,num,num+1,n])].filter(x=>x>0&&x<=n).sort((a,b)=>a-b);
+ let last=0;for(const i of nums){
+  if(i-last>1)host.append(el("span","muted","…"));
+  const b=btn(i,"",()=>page(i));if(i===num)b.setAttribute("aria-current","page");host.append(b);last=i;
+ }
+ host.append(next)
+}
+function select(r,b,open){
+ state.selected?.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");state.selected=b;
+ const {item:a}=r,d=$("detail");
+ $("pending").hidden=false;$("aside").scrollTop=0;
+ d.replaceChildren(poster(r,true),el("h3","name",r.title));
+ if(r.cn)d.append(el("div","code",a.name));
+ const kv=el("dl","kv");
+ for(const [key,val] of [["类型",typeName(a.kind)+" · "+a.cls],["父类",a.parent],["来源",a.source||data.title]]){
+  if(val)kv.append(el("dt","",key),el("dd","",val));
+ }
+ d.append(kv);
+ const pathBlock=el("section","block"),bar=el("div","row spread"),path=el("div","path code",a.path);
+ const copy=btn("复制路径","row copy",()=>copyUE(a.path,path));copy.prepend(icon("copy"));
+ bar.append(el("h3","","UE 资源路径"),copy);pathBlock.append(bar,path);d.append(pathBlock);
+ const evidence=el("section","block");evidence.append(el("h3","","交互线索与组件证据"));
+ if(r.ev.length){
+  const proof=el("dl","proof");
+  for(const [k,v] of r.ev){const dt=el("dt");dt.append(el("span","ability",labels.get(k)));proof.append(dt,el("dd","",strings(v).join("、")))}
+  evidence.append(proof)
+ }else evidence.append(el("p","hint",isBP(a.kind)?"未找到能对应已知交互的组件组合。继承或动态创建的交互仍需在 UE 核对。":"该类资源的交互能力需在使用它的蓝图中确认。"));
+ d.append(evidence);
+ const note=el("div","note","当前索引不含验收结论。组件仅供筛选，交互需在 UE 中实测。");
+ if(strings(a.notes).length){const ul=el("ul");for(const t of strings(a.notes))ul.append(el("li","",t));note.append(ul)}
+ d.append(note);
+ for(const [label,raw] of [["组件模板",a.templates],["组件清单",a.components],["引用资源",a.refs]]){
+  const vals=strings(raw);if(!vals.length)continue;
+  const box=el("details"),ul=el("ul");box.append(el("summary","",label+"（"+vals.length+"）"),ul);
+  box.addEventListener("toggle",()=>{if(box.open&&!ul.childElementCount)for(const val of vals)ul.append(el("li","",val))});
+  d.append(box)
+ }
+ if(r.tags.length){const tags=el("div","tags");for(const tag of r.tags)tags.append(btn(tag,"tag",()=>{closeAside();$("q").value=tag;run()}));d.append(tags)}
+ if(open&&media.matches){originCard=b;document.body.classList.add("drawer");$("closeAside").focus()}
+}
+function closeAside(){document.body.classList.remove("drawer");originCard?.focus({preventScroll:true});originCard=null}
+async function copyUE(text,node){
+ try{await navigator.clipboard.writeText(text);notify("已复制 UE 资源路径");return}catch{}
+ const rng=document.createRange(),sel=getSelection();rng.selectNodeContents(node);sel.removeAllRanges();sel.addRange(rng);
+ try{if(document.execCommand("copy")){notify("已复制 UE 资源路径");sel.removeAllRanges();return}}catch{}
+ notify("路径已选中，请按 Ctrl+C 复制")
+}
+function mount(){
+ const raw=$("data");data=JSON.parse(raw.textContent);raw.remove();
+ if(!Array.isArray(data.items))throw Error();
+ if(data.title){document.querySelector(".brand").textContent=data.title;document.title=data.title+" 资产检索"}
+ if(!query.get("kind")&&!data.stats?.object)state.kind=data.stats?.bp?"bp":"all";
+ for(const [k,v] of Object.entries(data.labels||{}))if(typeof v==="string")labels.set(k,v);
+ all=data.items.filter(a=>a&&typeof a.path==="string"&&typeof a.name==="string"&&a.path&&a.name).map(record);
+ $("time").textContent=data.time?"索引时间  "+String(data.time).replace("T"," ").slice(0,16):"";$("time").hidden=!data.time;
+ $("q").value=query.get("q")||"";
+ for(const key of (query.get("ability")||"").split(","))if(labels.has(key.trim()))state.facets.add(key.trim());
+ if(!all.length){showEmpty($("empty"),"索引为空","请检查资产来源并重新生成索引。");return}
+ nav();run();
+ $("search").onsubmit=e=>{e.preventDefault();run()};
+ $("q").oncompositionstart=()=>composing=true;
+ $("q").oncompositionend=()=>{composing=false;run()};
+ $("q").oninput=()=>{if(!composing){clearTimeout(searchTimer);searchTimer=setTimeout(run,130)}};
+ $("clear").onclick=()=>{$("q").value="";run();$("q").focus()};
+ $("reset").onclick=reset;$("sort").onchange=run;
+ for(const [id,list] of [["gridBtn",false],["listBtn",true]])$(id).onclick=()=>{state.list=list;$("gridBtn").setAttribute("aria-pressed",!list);$("listBtn").setAttribute("aria-pressed",list);page(state.page)};
+ $("closeAside").onclick=$("shade").onclick=closeAside;
+ $("closeView").onclick=()=>$("viewer").close();
+ media.addEventListener("change",()=>{if(!media.matches)closeAside()});
+ document.addEventListener("keydown",e=>{
+  if(e.isComposing||$("viewer").open)return;
+  if(e.key==="Escape"){if(document.body.classList.contains("drawer"))closeAside();else if(document.activeElement===$("q"))$("clear").click()}
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==$("q")){e.preventDefault();closeAside();$("q").focus();$("q").select()}
+ })
+}
+try{mount()}catch{showEmpty($("empty"),"索引读取失败","请确认离线目录完整，或重新生成索引文件。")}
+</script>
+</body>
+</html>

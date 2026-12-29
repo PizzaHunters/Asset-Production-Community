@@ -1,0 +1,26 @@
+{
+  "parts": {
+    "SM_WashingMachine_SH_Body": "先在 Blender 搭建机身、开口和内腔，面板保留可交互区域。沿侧壁和底板分段配置简单碰撞，避免封闭投放口。",
+    "SM_WashingMachine_SH_Drum": "独立制作滚筒，保留内壁和底面。按旋转轴试转，检查与机身内腔的间隙。",
+    "SM_WashingMachine_SH_Lid": "拆出机盖和铰链，试转到最大开角，检查背部穿插和投放空间。"
+  },
+  "materials": [
+    "机身复用 M_PBR，使用基础色、法线和 ORM 三张图。",
+    "滚筒和机盖优先复用项目金属与白色材质实例。"
+  ],
+  "interactions": {
+    "OpenLid": "核对 GrpcSwitchMesh 和 PhysicsConstraint 的铰链轴、角度限制和开合状态。",
+    "LoadClothes": "在滚筒下按内腔设置 GrpcContainer，实际放入和取出衣物，确认入口没有阻挡。",
+    "Start": "面板按键绑定蓝图启停事件，联动 HUD、滚筒转速和音效。"
+  },
+  "verify": [
+    "制作前核实型号、尺寸和开盖角度。示例整机预算为 12000 个三角面，正式任务需单独确定。",
+    "核对 UE 工程下的组件、材质、音效和目录，确认 HUD 交互需求。"
+  ],
+  "extra_specs": [
+    "02-interaction/02-hinges-and-drawers.md",
+    "02-interaction/03-containers.md",
+    "05-audio/03-object-audio.md",
+    "08-examples/01-washing-machine.md"
+  ]
+}

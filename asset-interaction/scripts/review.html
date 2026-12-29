@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TongSIM 蓝图交互验收</title>
+<style>
+:root{--navy:#12263c;--ink:#192d42;--muted:#586c82;--line:#dbe3eb;--red:#b72132;--green:#116d57;--bg:#f3f6f9;--panel:#fff;--pad:clamp(18px,2.4vw,44px)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding-left:19px}li+li{margin-top:5px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #5690cb;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;align-items:center}.spread{justify-content:space-between}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:var(--navy);color:white;min-height:68px;padding:12px var(--pad);position:sticky;top:0;z-index:5}
+header h1{font-size:19px;letter-spacing:.03em;font-weight:600}header h1 strong{font-size:23px;font-weight:700;letter-spacing:-.5px}
+header .mark{width:34px;height:34px;stroke:none}
+.btn{border-radius:6px;border:1px solid #ffffff50;color:white;font-size:14px;font-weight:600;padding:7px 16px;white-space:nowrap;justify-content:center;gap:7px}
+.btn:hover{background:#ffffff16}.btn.main{background:#c32637;border-color:#c32637}.btn.main:hover{background:#ac1e2e;border-color:#ac1e2e}
+header .sub{color:#b8c8d9;font-size:12px;margin-right:7px}
+main{display:grid;grid-template-columns:clamp(325px,28vw,405px) minmax(0,1fr);gap:24px;max-width:1650px;margin:auto;padding:24px var(--pad) 42px;align-items:start}
+aside,.panel,details.item{background:#fff;border:1px solid var(--line);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+aside{position:sticky;top:91px;max-height:calc(100vh - 114px);overflow:auto;overscroll-behavior:contain}
+.asset{padding:19px 20px 17px}.asset h2{font-size:21px;line-height:1.35}
+.badge{display:inline-block;padding:2px 9px;border-radius:4px;color:#4b6178;background:#ecf1f6;font-size:12px;font-weight:600;white-space:nowrap}
+.ref{background:#fff0d8;color:#865315}.passed{color:var(--green);background:#e7f4ef}.failed{color:#ac2031;background:#fcedef}
+.poster{display:grid;place-items:center;aspect-ratio:1.68;background:linear-gradient(135deg,#ecf1f6,#dfe6ed);position:relative;overflow:hidden;border-radius:7px;margin:16px 0}
+.poster img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.placeholder{display:grid;justify-items:center;gap:8px;color:#6e8297;font-size:12px}.placeholder svg{width:40px;height:40px;stroke-width:1.3}
+.caption,.hint{color:var(--muted);font-size:13px}.hint{font-size:12px}
+.code{font:13px/1.5 Consolas,"Microsoft YaHei",monospace;background:#f3f6f9;border-radius:5px;padding:8px 10px;user-select:all;margin-top:5px}
+.path+.path{margin-top:13px}.meta{margin-top:12px;font-size:13px;color:var(--muted)}.meta b{color:var(--ink)}
+.side-section{padding:15px 20px;border-top:1px solid var(--line);font-size:13px}
+.side-section summary{cursor:pointer;font-weight:600;font-size:14px}.side-section ul{color:#425870;margin-top:10px;line-height:1.7}
+.side-section h3{font-size:14px}.side-section .hint{margin-top:5px}
+article{min-width:0}.panel{padding:19px 23px 16px}.panel h2{font-size:20px}
+.scope{padding:11px 15px;border-left:3px solid #477ca6;border-radius:3px 7px 7px 3px;font-size:13px;color:#315574;background:#e4eef8;margin-bottom:14px;overflow-wrap:anywhere}
+.scope.caution{border-color:#d39a48;background:#fff3e0;color:#754817}
+.scope strong{margin-right:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 15px}
+.fields label,.actual{display:block;font-size:13px;font-weight:600}
+input[type=text],textarea{display:block;width:100%;margin-top:5px;font-size:14px;font-weight:400;line-height:1.5;border:1px solid #cbd6e1;border-radius:6px;padding:8px 11px;background:#fff}
+input::placeholder,textarea::placeholder{color:#8494a6}textarea{resize:vertical;min-height:72px}
+progress{display:block;width:100%;height:6px;overflow:hidden;border:none;background:#e6ecf2;margin:8px 0 5px;accent-color:#365c7d;border-radius:3px}
+progress::-webkit-progress-bar{background:#e6ecf2}progress::-webkit-progress-value{background:#365c7d;border-radius:3px}
+.progressText{font-size:13px}.progressText b{font-weight:600}
+.statusline{flex-wrap:wrap;font-size:13px;color:var(--muted);gap:17px}.statusline .pass{color:var(--green)}.statusline .fail{color:var(--red)}
+.toolbar{margin:18px 0 12px;flex-wrap:wrap}.toolbar h2{font-size:16px}
+#filters{gap:5px;flex-wrap:wrap}#filters button{color:#52677b;font-size:13px;border-radius:5px;padding:5px 10px}
+#filters button:hover{background:#e4eaf0}#filters button[aria-pressed=true]{background:#213e5a;color:white}
+details.item{margin-bottom:10px;scroll-margin-top:88px}
+details.item[open]{border-color:#adbfce;box-shadow:0 2px 5px #142c4610}
+.item>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;padding:15px 20px}
+.item>summary::-webkit-details-marker{display:none}.item>summary:hover{background:#f8fafc;border-radius:9px}
+.num{font-weight:650;color:#8091a5;font-size:13px}.item[open] .num{color:var(--red)}
+.item>summary strong{font-size:15px}.item .type{color:var(--muted);font-size:12px;white-space:nowrap}
+.item .badge{margin-left:auto}.chev{width:9px;height:9px;border:solid #77899d;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 4px 4px 5px;flex:none}
+.item[open] .chev{transform:rotate(225deg);margin-top:7px}
+.details{padding:0 20px 17px}.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;border-top:1px solid #e4eaf0;padding:14px 0}
+.facts dt{font-weight:600;font-size:13px;line-height:1.75}.facts dd{color:#304961}
+.facts dd.evidence{font:13px/1.6 Consolas,"Microsoft YaHei",monospace;color:#52697e;white-space:pre-line}
+.facts dd.expected{font-weight:600;color:var(--ink)}
+.decision{border-top:1px solid #e5eaf1;flex-wrap:wrap;padding:13px 0 11px;gap:9px;font-size:13px}
+.decision>b{margin-right:3px}.choice{position:relative;cursor:pointer;display:inline-flex}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choice span{border:1px solid #d6dfe8;padding:4px 14px;border-radius:5px;font-weight:500;color:#53677b;white-space:nowrap}
+.choice:hover span,.choice input:focus-visible+span{border-color:#7995b1}
+.choice input:checked+span{background:#e9eff6;color:#233f5b;border-color:#9bb1c7}
+.choice input[value=passed]:checked+span{color:#0a624a;background:#e0f3eb;border-color:#78b4a2}
+.choice input[value=failed]:checked+span{color:#a3182b;background:#fff0f1;border-color:#dd8c96}
+.next{font-size:13px;color:var(--red);margin-left:auto;font-weight:600}.next:hover{text-decoration:underline}
+.actual .hint{font-weight:400;margin-left:7px}.empty{padding:26px;text-align:center;color:var(--muted)}
+#notice{position:fixed;top:80px;left:50%;transform:translateX(-50%);max-width:92vw;padding:12px 22px;background:var(--navy);color:white;box-shadow:0 3px 18px #1232;border-radius:7px;z-index:10}
+#notice.error{background:#9c2630}
+footer{margin-top:14px;font-size:12px;color:var(--muted)}
+@media(max-width:1110px){:root{--pad:18px}main{gap:16px;grid-template-columns:300px minmax(0,1fr)}header .sub{display:none}.asset,.side-section{padding-inline:16px}.fields{gap:12px}.panel{padding-inline:17px}.item>summary{padding-inline:16px}.details{padding-inline:16px}}
+@media(max-width:850px){
+main{grid-template-columns:minmax(0,1fr);padding-block:14px;gap:12px}
+aside{position:static;max-height:none}.asset{display:grid;grid-template-columns:minmax(160px,33%) minmax(0,1fr);gap:9px 17px;padding:15px}
+.asset .row.first{grid-column:1/-1}.poster{grid-column:1;grid-row:2/6;margin:0;align-self:center}.path,.meta{grid-column:2}.path+.path,.meta{margin-top:0}.side-section{padding-block:10px}.asset h2{font-size:18px}
+}
+@media(max-width:620px){
+:root{--pad:12px}header{min-height:56px;padding-block:10px}header h1{font-size:15px;gap:7px}header h1 strong{font-size:18px}header .mark{display:none}
+header .btn{font-size:13px;padding:5px 10px}header .btn svg{display:none}header .row{gap:6px}
+.asset{display:block}.poster{margin:12px 0}.path+.path,.meta{margin-top:9px}.scope{margin-bottom:10px}
+.panel{padding:13px}.panel h2{font-size:17px}.panel>.spread{flex-wrap:wrap;gap:4px}.fields{gap:10px;margin:10px 0}.statusline{gap:10px}
+.toolbar{margin-top:14px;gap:6px}.toolbar h2{font-size:15px}#filters button{padding:4px 7px}
+.item>summary{gap:8px;padding:12px}.item>summary strong{font-size:14px}.item .type{display:none}.details{padding:0 13px 13px}.facts{gap:7px 11px;font-size:13px}
+.decision{gap:6px}.choice span{padding:4px 9px}.next{display:none}.actual .hint{margin-left:4px}input[type=text],textarea{padding:7px 8px}
+}
+@media(max-width:395px){header h1 strong{display:none}.fields{grid-template-columns:1fr}.item .num{display:none}}
+</style>
+</head>
+<body>
+<header class="row spread">
+<h1 class="row"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path fill="#e23746" d="M18 1 34 9 18 17 2 9Z"/><path fill="#fff" d="M2 12 16.5 19.5V35L2 27.6Z"/><path fill="#a7bdd3" d="M19.5 19.5 34 12v15.6L19.5 35Z"/></svg><strong>TongSIM</strong> 蓝图交互验收</h1>
+<div class="row"><span class="sub">本地记录 · 离线使用</span>
+<button class="row btn" id="read" disabled><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>导入记录</button>
+<button class="row btn main" id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出记录</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+</header>
+<main id="main" hidden>
+<aside>
+<div class="asset">
+<div class="row first spread"><h2 id="title"></h2><span class="badge" id="scopeName"></span></div>
+<div class="poster" id="poster"><div class="placeholder"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1.2"/><rect x="14" y="15" width="7" height="6" rx="1.2"/><path d="M10 6h5q3 0 3 3v6M6 9v6q0 3 3 3h5"/></svg><span id="imageNote">暂无蓝图预览</span></div></div>
+<div class="path"><div class="row spread"><b id="bpLabel">检查蓝图</b><span id="exists" class="caption"></span></div><div class="code" id="blueprint"></div></div>
+<div class="path" id="targetBox"><b>任务目标</b><div class="code" id="target"></div></div>
+<div class="meta" id="parentBox"><b>父类　</b><span id="parent"></span></div>
+</div>
+<div class="side-section" id="findingsBox"><h3>工程线索</h3><ul id="findings"></ul><p class="hint">静态线索只能帮助定位，仍需在 UE 关卡内实测。</p></div>
+<details class="side-section"><summary id="componentTitle"></summary><ul id="components"></ul></details>
+<details class="side-section"><summary id="refTitle"></summary><ul id="refs"></ul></details>
+</aside>
+<article>
+<div class="scope" id="scope"><strong id="scopeTitle"></strong><span id="scopeNote"></span></div>
+<section class="panel">
+<div class="row spread"><h2>现场测试记录</h2><span id="identity" class="caption"></span></div>
+<div class="fields">
+<label>测试人<input id="tester" type="text" autocomplete="off" placeholder="填写姓名"></label>
+<label>构建版本<input id="build" type="text" autocomplete="off" placeholder="填写实测工程版本或构建号"></label>
+</div>
+<div class="row spread progressText"><b id="progressText"></b><span class="caption" id="completion"></span></div>
+<progress id="progress" aria-label="已记录检查项"></progress>
+<div class="row statusline" role="status" id="counts"></div>
+</section>
+<div class="toolbar row spread"><h2>验收清单</h2><div id="filters" class="row" role="group" aria-label="按状态筛选"></div></div>
+<section id="items" aria-label="逐项测试"></section>
+<div class="empty panel" id="empty" hidden>没有符合条件的检查项。</div>
+<footer>导出文件为 JSON，未完成时可先保存草稿。导入同一任务、同一版本和同一蓝图的记录即可继续填写。刷新或关闭页面前请先导出。</footer>
+</article>
+</main>
+<p class="empty" id="loading">正在读取本地验收清单…</p>
+<div id="notice" role="status" hidden></div>
+<script type="application/json" id="data">__REVIEW_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,cls="",text="")=>{const x=document.createElement(tag);if(cls)x.className=cls;x.textContent=text??"";return x};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const dict=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const asList=x=>Array.isArray(x)?x.filter(v=>typeof v==="string"&&v.trim()):[];
+const statuses={pending:"待测试",passed:"通过",failed:"未通过"};
+let data,record,items,filter="all",dirty=false,toastTimer;
+const rows=new Map(),filters=new Map();
+const copy=x=>JSON.parse(JSON.stringify(x));
+const missing=c=>c.status!=="pending"&&!c.actual.trim();
+const unfinished=c=>c.status==="pending"||missing(c);
+function toast(msg,error=false){
+ clearTimeout(toastTimer);$("notice").textContent=msg;$("notice").hidden=false;$("notice").className=error?"error":"";
+ toastTimer=setTimeout(()=>$("notice").hidden=true,error?5500:3200);
+}
+function same(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;
+ const keys=Object.keys(a);
+ return keys.length===Object.keys(b).length&&keys.every(k=>own(b,k)&&same(a[k],b[k]));
+}
+function except(obj,editable){return Object.fromEntries(Object.entries(obj).filter(([k])=>!editable.includes(k)))}
+function verified(raw){
+ const base=data.record;
+ if(!dict(raw)||typeof raw.tester!=="string"||typeof raw.build!=="string"||!dict(raw.checks))throw Error("记录结构不完整，请选择本工具导出的 JSON。");
+ const meta=x=>except(x,["tester","build","checks"]);
+ if(!same(meta(raw),meta(base)))throw Error("任务、版本、蓝图或其他固定信息与当前清单不一致。");
+ const names=Object.keys(raw.checks);
+ if(names.length!==items.length||!items.every(x=>own(raw.checks,x.key)&&own(base.checks,x.key)))throw Error("检查项与当前清单不一致。");
+ const out=copy(base);
+ out.tester=raw.tester;out.build=raw.build;
+ for(const {key} of items){
+  const c=raw.checks[key],fixed=x=>except(x,["status","actual"]);
+  if(!dict(c)||typeof c.status!=="string"||!own(statuses,c.status)||typeof c.actual!=="string"||!same(fixed(c),fixed(base.checks[key])))throw Error("检查项内容无效或固定信息不同。");
+  out.checks[key].status=c.status;out.checks[key].actual=c.actual;
+ }
+ return out;
+}
+function fillList(id,list,empty){
+ const host=$(id);host.replaceChildren();
+ for(const text of (list.length?list:[empty]))host.append(el("li","",text));
+}
+function asset(){
+ const reference=data.scope==="reference",diff=!!data.target&&data.target!==data.blueprint;
+ const caution=reference||diff||!data.exists;
+ $("title").textContent=data.title||"未命名资产";document.title=($("title").textContent)+" · TongSIM 蓝图交互验收";
+ $("scopeName").textContent=reference?"参考蓝图":data.scope==="target"?"目标蓝图":"独立检查";
+ $("scopeName").classList.toggle("ref",caution);
+ $("scope").classList.toggle("caution",caution);
+ $("scopeTitle").textContent=reference?"仅供参考":diff?"蓝图不一致":!data.exists?"配置草案":data.scope==="target"?"目标蓝图验收":"独立检查";
+ $("scopeNote").textContent=reference?
+  (diff?"候选蓝图与任务目标不同。":"当前检查的是参考蓝图。")+"本记录不能作为目标资产的生产验收结果。":
+  diff?"检查对象与任务目标不同。请核对工程和蓝图，记录仅供参考。":
+  !data.exists?"请先在 UE 核实蓝图路径及所属工程。当前没有可确认的实测结果。":
+  "在 UE 测试关卡逐项操作并记录实际现象。导出记录不会改变生产任务状态。";
+ $("bpLabel").textContent=reference?"参考蓝图":"检查蓝图";
+ $("blueprint").textContent=data.blueprint||"未指定";$("target").textContent=data.target||"未指定";
+ $("targetBox").hidden=!data.target;$("exists").textContent=data.exists?"已找到":"尚未读取";
+ $("parentBox").hidden=!data.parent;$("parent").textContent=data.parent||"";
+ const components=Array.isArray(data.hierarchy)&&data.hierarchy.length
+   ? data.hierarchy.map(v=>[v.name,v.cls,v.parent?"父组件 "+v.parent:"",v.mesh].filter(Boolean).join(" · "))
+   : [...asList(data.templates),...asList(data.components).filter(c=>!asList(data.templates).some(t=>t.endsWith(" · "+c)))];
+ const refs=asList(data.refs);
+ fillList("findings",asList(data.findings),"未提取到明确的工程线索。");
+ $("componentTitle").textContent="蓝图组件（"+components.length+"）";
+ $("refTitle").textContent="引用资源（"+refs.length+"）";
+ fillList("components",components,"暂无组件记录。");fillList("refs",refs,"暂无引用记录。");
+ if(typeof data.thumb==="string"&&/^data:image\/(?:png|jpe?g|webp|bmp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(data.thumb)){
+  const img=new Image();img.alt=$("title").textContent+"预览";
+  img.onload=()=>$("poster").replaceChildren(img);img.onerror=()=>$("imageNote").textContent="预览图不可用";img.src=data.thumb;
+ }
+}
+function match(c){return filter==="all"||filter==="pending"&&unfinished(c)||filter==="failed"&&c.status==="failed"}
+function applyFilter(next){
+ filter=next;let first;
+ for(const [k,b] of filters)b.setAttribute("aria-pressed",k===filter);
+ for(const [k,row] of rows){row.box.hidden=!match(record.checks[k]);if(!row.box.hidden&&!first)first=row.box}
+ $("empty").hidden=!!first;if(first&&!Array.from(rows.values()).some(o=>!o.box.hidden&&o.box.open))first.open=true;
+}
+function jump(key){
+ const i=items.findIndex(item=>item.key===key);
+ const next=[...items.slice(i+1),...items.slice(0,i)].find(it=>match(record.checks[it.key]));
+ if(!next){applyFilter(filter);toast("当前筛选下没有其他检查项。");return}
+ rows.get(key).box.open=false;applyFilter(filter);
+ const box=rows.get(next.key).box;box.open=true;box.scrollIntoView({block:"start",behavior:"smooth"});
+}
+function facts(list,key,val,cls=""){
+ if(!val)return;
+ list.append(el("dt","",key),el("dd",cls,val));
+}
+function makeRow(item,i){
+ const key=item.key,c=record.checks[key],interactive=key.startsWith("interaction.");
+ const box=el("details","item"),summary=el("summary"),body=el("div","details"),badge=el("span","badge");
+ summary.append(el("span","num",String(i+1).padStart(2,"0")),el("strong","",item.label||key),el("span","type",interactive?"交互动作":"工程检查"),badge,el("span","chev"));
+ const info=el("dl","facts");
+ facts(info,"预期结果",item.expected,"expected");
+ facts(info,"测试步骤",item.method);
+ if(item.binding)facts(info,"配置建议",item.binding);
+ facts(info,"工程证据",asList(item.evidence).join("\n")||"暂无直接证据，请在 UE 中核对。","evidence");
+ const choices=el("div","row decision");choices.append(el("b","","实测结果"));choices.setAttribute("role","group");choices.setAttribute("aria-label",(item.label||key)+"实测结果");
+ for(const [value,text] of Object.entries(statuses)){
+  const label=el("label","choice"),radio=el("input");radio.type="radio";radio.name="check-"+i;radio.value=value;radio.checked=c.status===value;
+  radio.onchange=()=>{if(radio.checked){c.status=value;dirty=true;refresh()}};
+  label.append(radio,el("span","",text));choices.append(label);
+ }
+ if(items.length>1){const next=el("button","next","下一项 →");next.onclick=()=>jump(key);choices.append(next)}
+ const actual=el("label","actual","实际现象");actual.append(el("span","hint","请记录操作过程、观察结果或复现条件"));
+ const field=el("textarea");field.rows=2;field.placeholder="填写实测结果，若未通过请说明具体问题…";field.value=c.actual;
+ field.oninput=()=>{c.actual=field.value;dirty=true;refresh()};actual.append(field);
+ body.append(info,choices,actual);box.append(summary,body);$("items").append(box);rows.set(key,{box,badge});
+}
+function refresh(){
+ let passed=0,failed=0,pending=0,need=0;
+ for(const [key,{badge}] of rows){
+  const c=record.checks[key];
+  if(c.status==="pending")pending++;else if(c.status==="passed")passed++;else failed++;
+  if(missing(c))need++;
+  badge.className="badge "+(c.status==="failed"?"failed":missing(c)?"ref":c.status);
+  badge.textContent=missing(c)?statuses[c.status]+" · 待补记录":c.status==="failed"?"待复测":statuses[c.status];
+ }
+ const total=items.length,done=total-pending-need;
+ $("progress").max=total||1;$("progress").value=done;
+ $("progressText").textContent="已记录 "+done+" / "+total+" 项";
+ const draft=!!(pending||need||!total||!record.tester.trim()||!record.build.trim());
+ $("completion").textContent=draft?"草稿 · 信息未齐":failed?"有未通过项，需复测":"记录已填齐";
+ $("counts").replaceChildren(el("span","","待测试 "+pending),el("span","pass","已选通过 "+passed),el("span","fail","未通过 "+failed),el("span","","待补现象 "+need));
+ filters.get("pending").textContent="待填写 "+(pending+need);filters.get("failed").textContent="待复测 "+failed;
+ $("save").title=draft?"导出当前草稿":"导出实测记录";
+}
+function populate(){
+ $("tester").value=record.tester;$("build").value=record.build;
+ $("identity").textContent=[record.task_id,data.scope!=="standalone"&&record.revision!=null?"任务版本 "+record.revision:""].filter(Boolean).join("  ·  ");
+ $("items").replaceChildren();rows.clear();items.forEach(makeRow);
+ applyFilter("all");refresh();dirty=false;
+}
+function download(){
+ const json=JSON.stringify(verified(record),null,2)+"\n";
+ const url=URL.createObjectURL(new Blob([json],{type:"application/json;charset=utf-8"}));
+ const a=el("a");a.href=url;
+ const name=String(record.task_id||data.title||"TongSIM").replace(/[^\w\u3400-\u9fff-]/g,"_").slice(0,64);
+ a.download=[name,data.scope==="reference"?"参考蓝图":"交互实测","r"+String(record.revision??0).replace(/\D/g,"")].join("_")+".json";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ dirty=false;toast(data.scope==="reference"?"已请求下载参考记录，不作为生产验收。":"已请求下载记录，请在下载目录确认保存。");
+}
+async function restore(){
+ const file=$("file").files[0];$("file").value="";if(!file)return;
+ try{
+  const next=verified(JSON.parse(await file.text()));
+  if(dirty&&!confirm("当前修改尚未导出，是否用所选记录替换？"))return;
+  record=next;populate();toast("记录已导入，可继续填写。");
+ }catch(e){toast(e instanceof SyntaxError?"无法读取 JSON，请检查文件格式。":e.message||"导入失败。",true)}
+}
+function mount(){
+ data=JSON.parse($("data").textContent);
+ if(!dict(data.record)||!dict(data.record.checks)||!Array.isArray(data.items))throw Error();
+ items=[...data.items];
+ if(items.some(x=>!dict(x)||typeof x.key!=="string"||!x.key)||new Set(items.map(x=>x.key)).size!==items.length)throw Error();
+ items.sort((a,b)=>Number(b.key.startsWith("interaction."))-Number(a.key.startsWith("interaction.")));
+ record=verified(data.record);
+ for(const [k,text] of [["all","全部 "+items.length],["pending","待填写"],["failed","待复测"]]){
+  const b=el("button","",text);b.onclick=()=>applyFilter(k);filters.set(k,b);$("filters").append(b)
+ }
+ for(const id of ["tester","build"])$(id).oninput=()=>{record[id]=$(id).value;dirty=true;refresh()};
+ $("read").onclick=()=>$("file").click();$("file").onchange=restore;
+ $("save").onclick=()=>{try{download()}catch{toast("记录无法导出，请检查填写内容。",true)}};
+ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+ asset();populate();$("main").hidden=false;$("loading").hidden=true;$("read").disabled=false;$("save").disabled=false;
+}
+try{mount()}catch{$("loading").textContent="验收数据不完整或格式不正确，请重新生成验收页面。"}
+</script>
+</body>
+</html>

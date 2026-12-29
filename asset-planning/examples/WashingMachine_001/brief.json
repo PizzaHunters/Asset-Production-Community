@@ -1,0 +1,58 @@
+{
+  "task_id": "WashingMachine_001",
+  "asset": {
+    "name": "WashingMachine",
+    "display_name": "米家洗衣机",
+    "category": "Appliance",
+    "brief": "制作一台米家洗衣机，要求机器人能够打开盖子、放入衣服、启动洗衣机。"
+  },
+  "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
+  "requirements": {
+    "parts": [
+      {
+        "mesh": "SM_WashingMachine_SH_Body",
+        "pivot": "机身底面中心"
+      },
+      {
+        "mesh": "SM_WashingMachine_SH_Drum",
+        "pivot": "滚筒旋转轴中心"
+      },
+      {
+        "mesh": "SM_WashingMachine_SH_Lid",
+        "pivot": "机盖后侧铰链轴中心"
+      }
+    ],
+    "max_triangles": 12000,
+    "textures": [
+      "T_WashingMachine_SH_Body_D",
+      "T_WashingMachine_SH_Body_N",
+      "T_WashingMachine_SH_Body_ORM"
+    ],
+    "interactions": {
+      "OpenLid": "机器人能开合机盖，转轴无偏移，关闭后对齐机身。",
+      "LoadClothes": "机盖打开后能放入衣物，也能从滚筒中取出。",
+      "Start": "操作面板启动后，面板状态、滚筒转动和音效同步。"
+    },
+    "acceptance": [
+      "核对整机实物尺寸和标签正面。",
+      "在关卡连续执行开盖、放入衣物、合盖和启动，记录穿插、碰撞与状态变化。"
+    ]
+  },
+  "target": {
+    "ue": {
+      "project": "TongSIM",
+      "engine_version": "5.8",
+      "prefab": "/Game/TongWorld/Prefab/Appliance",
+      "master_material": "/Game/TongWorld/Materials/M_PBR",
+      "instances": [
+        "MI_WashingMachine_SH_Body"
+      ],
+      "blueprint": "/Game/TongWorld/Blueprints/Object/BP_WashingMachine_SH"
+    }
+  },
+  "workflow": {
+    "search": true,
+    "concept_review": true,
+    "max_auto_repairs": 1
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "task_id": "TongWater_001",
+  "revision": 0,
+  "input_hash": "7eff51f2ac998e8a447233d0dad1989f2c9f4950b538cf1ec2633654c7e91fae",
+  "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
+  "asset": {
+    "name": "TongWater",
+    "display_name": "通院矿泉水",
+    "category": "MineralWater",
+    "version": 1,
+    "brief": "550 mL 写实矿泉水瓶，瓶身与瓶盖分开导出。透明瓶身、红色瓶盖，包装纸印通院标志与“通院矿泉水”。共用一套 PBR 贴图，另交独立分区遮罩。",
+    "references": []
+  },
+  "strategy": "pending_search",
+  "standards": [
+    "01-asset-standards/01-asset-naming.md",
+    "01-asset-standards/03-static-mesh.md",
+    "09-acceptance/01-review-checklist.md",
+    "01-asset-standards/04-materials-and-textures.md",
+    "01-asset-standards/02-content-directory-structure.md",
+    "01-asset-standards/05-core-materials.md",
+    "02-interaction/01-mesh-to-blueprint.md",
+    "04-effects/03-liquid-and-water.md"
+  ],
+  "design": {
+    "parts": {
+      "SM_TongWater_Body": "以旧瓶身为改造候选。Blender 中保留瓶口、螺纹、防盗环、包装纸和内层水体，标签正面转向 UE 的 Y+。瓶口保留装配点，水体单独分材质槽。",
+      "SM_TongWater_Cap": "单独导出红色瓶盖，旋转轴与瓶口同心。用法线表现细密防滑纹，试装后检查盖口间隙。"
+    },
+    "materials": [
+      "包装纸和瓶盖复用 M_PBR，基础色按 _D 命名。旧版法线需核对绿色通道，避免重复翻转。",
+      "分区遮罩的 RGBA 分别保留瓶身、瓶盖及防盗环、包装纸、水体。检查通道边缘，导入后关闭 sRGB。",
+      "透明瓶身和水体分槽，先核实可用的透明母材质及液位参数，再决定是否增加实例。"
+    ],
+    "interactions": {
+      "Grab": "抓取点绑定瓶身，合盖时瓶盖跟随瓶身，分离后解除跟随。",
+      "RemoveCap": "用瓶口装配点对齐瓶盖轴心，检查取下、独立移动与重新装回。",
+      "LiquidLevel": "核实工程液体组件和剩余水量事件，用剩余量驱动液位。验证倾倒、停止和空瓶。"
+    },
+    "verify": [
+      "素材检索时核对 TongWater_550 旧版。原模型名含 _550、基础色后缀为 _BC、标签朝 +X，水体为静态，不能直接判为整套复用。",
+      "效果图评审前确认通院标志的原图及包装文字。参考图需归档到本任务 references/。",
+      "导入前核对 TongSIM 中瓶身与水体的分槽、五种母材质的适用范围和液位组件。静态半透明效果不能替代余量变化验证。"
+    ],
+    "extra_specs": [
+      "04-effects/03-liquid-and-water.md"
+    ]
+  },
+  "delivery": {
+    "models": [
+      {
+        "file": "SM_TongWater_Body.fbx",
+        "pivot": "瓶底中心"
+      },
+      {
+        "file": "SM_TongWater_Cap.fbx",
+        "pivot": "瓶盖旋转轴中心"
+      }
+    ],
+    "textures": {
+      "T_TongWater_D": "基础色",
+      "T_TongWater_N": "切线空间法线",
+      "T_TongWater_ORM": "R 环境光遮蔽，G 粗糙度，B 金属度",
+      "T_TongWater_Mask": "分区遮罩"
+    },
+    "target": {
+      "ue": {
+        "project": "TongSIM",
+        "engine_version": "5.8",
+        "prefab": "/Game/TongWorld/Prefab/MineralWater",
+        "master_material": "/Game/TongWorld/Materials/M_PBR",
+        "instances": [
+          "MI_TongWater"
+        ],
+        "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TongWater"
+      },
+      "annotation": true,
+      "publish": false
+    }
+  },
+  "steps": [
+    {
+      "stage": "search",
+      "module": "asset-search",
+      "tool": "素材库、模板库",
+      "deliverable": "记录候选来源及版本，选择复用、改造或新建"
+    },
+    {
+      "stage": "concept",
+      "module": "asset-planning",
+      "tool": "参考图与效果图工具",
+      "deliverable": "效果图及对应的部件和材质说明"
+    },
+    {
+      "stage": "concept_review",
+      "module": "human",
+      "tool": "人工评审",
+      "deliverable": "确认外观、比例和拆分方式，或给出修改意见"
+    },
+    {
+      "stage": "model",
+      "module": "asset-modeling",
+      "tool": "Blender",
+      "deliverable": "按轴心和拆分要求导出独立 FBX",
+      "when": "create_or_adapt"
+    },
+    {
+      "stage": "texture",
+      "module": "asset-texturing",
+      "tool": "贴图工具",
+      "deliverable": "按用途制作纹理并核对通道",
+      "when": "create_or_adapt"
+    },
+    {
+      "stage": "file_check",
+      "module": "asset-validation",
+      "tool": "Python、Blender",
+      "deliverable": "逐部件统计三角面，提交文件质检报告"
+    },
+    {
+      "stage": "ue_import",
+      "module": "asset-ue-import",
+      "tool": "UE 编辑器、UE Python",
+      "deliverable": "导入目录、材质实例与碰撞配置记录"
+    },
+    {
+      "stage": "interaction",
+      "module": "asset-interaction",
+      "tool": "UE 蓝图",
+      "deliverable": "组件关系、初始状态和动作测试步骤"
+    },
+    {
+      "stage": "annotate",
+      "module": "asset-annotation",
+      "tool": "标注工具",
+      "deliverable": "资产类别、属性、用途和语义标签"
+    },
+    {
+      "stage": "ue_check",
+      "module": "asset-validation",
+      "tool": "UE 测试关卡",
+      "deliverable": "工程质检报告与可复现的验证步骤"
+    },
+    {
+      "stage": "final_review",
+      "module": "human",
+      "tool": "人工评审",
+      "deliverable": "按验收项给出通过或退回意见"
+    }
+  ],
+  "quality": {
+    "lod0_total_max": 3000,
+    "unit": "cm",
+    "front": "Y+",
+    "file_checks": [
+      "naming",
+      "transforms",
+      "topology",
+      "uv",
+      "textures"
+    ],
+    "ue_checks": [
+      "scale",
+      "materials",
+      "collision",
+      "dependencies",
+      "interaction.Grab",
+      "interaction.RemoveCap",
+      "interaction.LiquidLevel"
+    ],
+    "actions": {
+      "Grab": "抓取瓶身时，装配状态下的瓶盖跟随移动。",
+      "RemoveCap": "取下瓶盖后可单独移动，再装回时瓶口对齐。",
+      "LiquidLevel": "倒水时液位随剩余水量变化，停止倾倒后液位稳定。"
+    },
+    "acceptance": [
+      "在效果图中核对通院标志和中文包装，制作前确认原图来源。",
+      "检查瓶身与瓶盖装配，整瓶按 LOD 0 统计三角面。",
+      "ORM 按 R 环境光遮蔽、G 粗糙度、B 金属度打包。遮罩可区分瓶身、瓶盖及防盗环、包装纸和水体。",
+      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。"
+    ],
+    "max_auto_repairs_per_gate": 1
+  }
+}

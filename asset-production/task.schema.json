@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TongSIM / TongWorld 资产生产任务单 v1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "$ref": "#/$defs/id"
+    },
+    "asset": {
+      "$ref": "#/$defs/asset"
+    },
+    "spec_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "requirements": {
+      "$ref": "#/$defs/requirements"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "workflow": {
+      "$ref": "#/$defs/workflow"
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "asset",
+    "spec_revision",
+    "requirements",
+    "target",
+    "workflow",
+    "state",
+    "history"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "requirements": {
+            "properties": {
+              "interactions": {
+                "minProperties": 1
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "properties": {
+              "ue": {
+                "type": "object",
+                "required": [
+                  "blueprint"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^(?![.]+(?:/|$))(?!.*\\/(?:[.]+)(?:/|$))[^<>:\"\\\\|?*\\u0000-\\u001f/]+(?:/[^<>:\"\\\\|?*\\u0000-\\u001f/]+)*$"
+    },
+    "mesh": {
+      "type": "string",
+      "pattern": "^SM_[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$"
+    },
+    "texture": {
+      "type": "string",
+      "pattern": "^T_[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_(?:D|DA|N|ORM|Mask|A|R|M|AO|E|S|B)$"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "plan",
+        "search",
+        "concept",
+        "concept_review",
+        "model",
+        "texture",
+        "file_check",
+        "ue_import",
+        "interaction",
+        "annotate",
+        "ue_check",
+        "repair",
+        "final_review",
+        "publish"
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "brief": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "category",
+        "version",
+        "brief",
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mesh": {
+                "$ref": "#/$defs/mesh"
+              },
+              "pivot": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "mesh",
+              "pivot"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "max_triangles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "全部交付部件的 LOD 0 三角面总上限。"
+        },
+        "unit": {
+          "const": "cm"
+        },
+        "front": {
+          "const": "Y+"
+        },
+        "textures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/texture"
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "interactions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minProperties": 0
+        },
+        "acceptance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "parts",
+        "max_triangles",
+        "unit",
+        "front",
+        "textures",
+        "interactions",
+        "acceptance"
+      ],
+      "additionalProperties": false
+    },
+    "ue": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "engine_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "prefab": {
+          "type": "string",
+          "pattern": "^/Game/TongWorld/Prefab(?:/[A-Z][a-zA-Z0-9]*)*$"
+        },
+        "master_material": {
+          "type": "string",
+          "pattern": "^/Game/TongWorld/Materials/(?:[A-Za-z0-9_]+/)*M_[A-Za-z0-9_]+$"
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^MI_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$"
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "blueprint": {
+          "type": "string",
+          "pattern": "^/Game/TongWorld/Blueprints/Object/(?:[A-Z][A-Za-z0-9]*/)*BP_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "project",
+        "prefab",
+        "master_material",
+        "instances"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "ue": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ue"
+            }
+          ]
+        },
+        "annotation": {
+          "type": "boolean"
+        },
+        "publish": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ue",
+        "annotation",
+        "publish"
+      ],
+      "additionalProperties": false
+    },
+    "workflow": {
+      "type": "object",
+      "properties": {
+        "search": {
+          "type": "boolean"
+        },
+        "concept_review": {
+          "type": "boolean"
+        },
+        "max_auto_repairs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "search",
+        "concept_review",
+        "max_auto_repairs"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "waiting_review",
+            "blocked",
+            "completed"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "plan",
+            "search",
+            "concept",
+            "concept_review",
+            "model",
+            "texture",
+            "file_check",
+            "ue_import",
+            "interaction",
+            "annotate",
+            "ue_check",
+            "repair",
+            "final_review",
+            "publish",
+            "done"
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "status",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "module": {
+          "type": "string",
+          "enum": [
+            "asset-planning",
+            "asset-search",
+            "asset-modeling",
+            "asset-texturing",
+            "asset-validation",
+            "asset-repair",
+            "asset-ue-import",
+            "asset-interaction",
+            "asset-annotation",
+            "asset-publish",
+            "human"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "done",
+            "failed",
+            "blocked",
+            "approved",
+            "rejected",
+            "resumed"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "create",
+            "adapt",
+            "reuse"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "checks": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "minProperties": 1
+        },
+        "triangles": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/mesh"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minProperties": 1
+        },
+        "auto_fix": {
+          "type": "boolean"
+        },
+        "restart_from": {
+          "$ref": "#/$defs/stage"
+        }
+      },
+      "required": [
+        "task_id",
+        "revision",
+        "stage",
+        "module",
+        "actor",
+        "outcome",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "done",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "outputs"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "done"
+              },
+              "stage": {
+                "const": "search"
+              }
+            },
+            "required": [
+              "outcome",
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "strategy"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "adapt",
+                  "reuse"
+                ]
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "done"
+              },
+              "stage": {
+                "const": "file_check"
+              }
+            },
+            "required": [
+              "outcome",
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "triangles",
+              "checks"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "done"
+              },
+              "stage": {
+                "const": "ue_check"
+              }
+            },
+            "required": [
+              "outcome",
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "checks"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "resumed"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "restart_from"
+            ]
+          }
+        }
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "input_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "result": {
+          "$ref": "#/$defs/result"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/file"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/sha256"
+          },
+          "minProperties": 0
+        }
+      },
+      "required": [
+        "at",
+        "input_hash",
+        "result",
+        "files"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

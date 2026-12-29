@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "task_id": "TongWater_001",
+  "asset": {
+    "name": "TongWater",
+    "display_name": "通院矿泉水",
+    "category": "MineralWater",
+    "version": 1,
+    "brief": "550 mL 写实矿泉水瓶，瓶身与瓶盖分开导出。透明瓶身、红色瓶盖，包装纸印通院标志与“通院矿泉水”。共用一套 PBR 贴图，另交独立分区遮罩。",
+    "references": []
+  },
+  "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
+  "requirements": {
+    "parts": [
+      {
+        "mesh": "SM_TongWater_Body",
+        "pivot": "瓶底中心"
+      },
+      {
+        "mesh": "SM_TongWater_Cap",
+        "pivot": "瓶盖旋转轴中心"
+      }
+    ],
+    "max_triangles": 3000,
+    "unit": "cm",
+    "front": "Y+",
+    "textures": [
+      "T_TongWater_D",
+      "T_TongWater_N",
+      "T_TongWater_ORM",
+      "T_TongWater_Mask"
+    ],
+    "interactions": {
+      "Grab": "抓取瓶身时，装配状态下的瓶盖跟随移动。",
+      "RemoveCap": "取下瓶盖后可单独移动，再装回时瓶口对齐。",
+      "LiquidLevel": "倒水时液位随剩余水量变化，停止倾倒后液位稳定。"
+    },
+    "acceptance": [
+      "在效果图中核对通院标志和中文包装，制作前确认原图来源。",
+      "检查瓶身与瓶盖装配，整瓶按 LOD 0 统计三角面。",
+      "ORM 按 R 环境光遮蔽、G 粗糙度、B 金属度打包。遮罩可区分瓶身、瓶盖及防盗环、包装纸和水体。",
+      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。"
+    ]
+  },
+  "target": {
+    "ue": {
+      "project": "TongSIM",
+      "engine_version": "5.8",
+      "prefab": "/Game/TongWorld/Prefab/MineralWater",
+      "master_material": "/Game/TongWorld/Materials/M_PBR",
+      "instances": [
+        "MI_TongWater"
+      ],
+      "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TongWater"
+    },
+    "annotation": true,
+    "publish": false
+  },
+  "workflow": {
+    "search": true,
+    "concept_review": true,
+    "max_auto_repairs": 1
+  },
+  "state": {
+    "revision": 0,
+    "status": "ready",
+    "stage": "plan"
+  },
+  "history": []
+}

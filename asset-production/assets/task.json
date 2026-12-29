@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "task_id": "Chair_001",
+  "asset": {
+    "name": "Chair",
+    "display_name": "木质餐椅",
+    "category": "Furniture",
+    "version": 1,
+    "brief": "制作一把写实木质餐椅，交付一个 FBX 和一套 PBR 贴图。",
+    "references": []
+  },
+  "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
+  "requirements": {
+    "parts": [
+      {
+        "mesh": "SM_Chair_01",
+        "pivot": "底面中心"
+      }
+    ],
+    "max_triangles": 5000,
+    "unit": "cm",
+    "front": "Y+",
+    "textures": [
+      "T_Chair_01_D",
+      "T_Chair_01_N",
+      "T_Chair_01_ORM"
+    ],
+    "interactions": {},
+    "acceptance": [
+      "四脚落地，比例符合实物。",
+      "检查 UV 和木纹方向，确认各贴图通道正确。"
+    ]
+  },
+  "target": {
+    "ue": null,
+    "annotation": false,
+    "publish": false
+  },
+  "workflow": {
+    "search": false,
+    "concept_review": false,
+    "max_auto_repairs": 1
+  },
+  "state": {
+    "revision": 0,
+    "status": "ready",
+    "stage": "plan"
+  },
+  "history": []
+}

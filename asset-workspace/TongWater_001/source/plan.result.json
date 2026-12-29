@@ -1,0 +1,12 @@
+{
+  "task_id": "TongWater_001",
+  "revision": 0,
+  "stage": "plan",
+  "module": "asset-planning",
+  "actor": "asset-planning",
+  "outcome": "done",
+  "summary": "已规划 2 个部件、4 张贴图、3 项交互。待核实 3 项。",
+  "outputs": [
+    "source/plan.json"
+  ]
+}

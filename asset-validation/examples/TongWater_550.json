@@ -1,0 +1,224 @@
+{
+  "version": "1.0",
+  "scope": null,
+  "rules": {
+    "task_id": null,
+    "budget": 3000,
+    "pbr": false,
+    "models": null,
+    "textures": null
+  },
+  "inputs": {
+    "FBX/SM_TongWater_550_Body.fbx": "39c599da94feb8e990c4f17b089fbe72cc8c70702294c8f766132079d6b51cd9",
+    "FBX/SM_TongWater_550_Cap.fbx": "015df3acd2a25a56248a473eef0551dd2f569dd5cfece4dd2edb948e3f5f9e1a",
+    "Textures/T_TongWater_550_BC.png": "a0e34649b63624a75120b97ae306960fc25fe6cff65d7d5822c786e693efe6ee",
+    "Textures/T_TongWater_550_Mask.tga": "49343c534d14e45a0e2cee4f6ea61c2bfb45d7ebbc71e21aacd74da632fab280",
+    "Textures/T_TongWater_550_N.png": "b54d5527dee3458df1cc181f2ae75e40c76047bb184dfb66f39e48cdd56a0221",
+    "Textures/T_TongWater_550_ORM.png": "8f7107da5759ec437aec021f91aaa690eaca9411c16e55280b019a42b734d085"
+  },
+  "measurements": {
+    "FBX/SM_TongWater_550_Body.fbx": {
+      "meshes": [
+        {
+          "name": "SM_TongWater_550_Body",
+          "triangles": 2554,
+          "vertices": 1283,
+          "size_cm": [
+            6.899934,
+            6.913578,
+            23.820578
+          ],
+          "min_cm": [
+            -3.463623,
+            -3.456787,
+            -0.0
+          ],
+          "max_cm": [
+            3.436311,
+            3.456791,
+            23.820578
+          ],
+          "origin_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "mirrored_transform": false,
+          "materials": [
+            "MI_TongWater_550_PET",
+            "MI_TongWater_550_Print",
+            "MI_TongWater_550_Water"
+          ],
+          "degenerate": 0,
+          "duplicates": 0,
+          "loose": 0,
+          "boundary": 0,
+          "non_manifold": 0,
+          "winding": 0,
+          "ngons": 0,
+          "uv_layers": 1,
+          "uv_outside": 0,
+          "uv_degenerate": 0,
+          "uv_overlap": 0,
+          "uv_mirrored": 45,
+          "uv_name": "UV0"
+        }
+      ],
+      "ignored": []
+    },
+    "FBX/SM_TongWater_550_Cap.fbx": {
+      "meshes": [
+        {
+          "name": "SM_TongWater_550_Cap",
+          "triangles": 432,
+          "vertices": 218,
+          "size_cm": [
+            3.356883,
+            3.356883,
+            1.612001
+          ],
+          "min_cm": [
+            -1.678441,
+            -1.678441,
+            -0.0
+          ],
+          "max_cm": [
+            1.678441,
+            1.678441,
+            1.612001
+          ],
+          "origin_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "mirrored_transform": false,
+          "materials": [
+            "MI_TongWater_550_Print"
+          ],
+          "degenerate": 0,
+          "duplicates": 0,
+          "loose": 0,
+          "boundary": 0,
+          "non_manifold": 0,
+          "winding": 0,
+          "ngons": 0,
+          "uv_layers": 1,
+          "uv_outside": 0,
+          "uv_degenerate": 0,
+          "uv_overlap": 0,
+          "uv_mirrored": 24,
+          "uv_name": "UV0"
+        }
+      ],
+      "ignored": []
+    },
+    "Textures/T_TongWater_550_BC.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    },
+    "Textures/T_TongWater_550_Mask.tga": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "depth": 32,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B",
+        "A"
+      ],
+      "format": "targa"
+    },
+    "Textures/T_TongWater_550_N.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    },
+    "Textures/T_TongWater_550_ORM.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    }
+  },
+  "status": "fail",
+  "errors": 1,
+  "warnings": 0,
+  "incomplete": 0,
+  "triangles": 2986,
+  "per_model": {
+    "SM_TongWater_550_Body": 2554,
+    "SM_TongWater_550_Cap": 432
+  },
+  "checks": {
+    "naming": false,
+    "transforms": true,
+    "topology": true,
+    "uv": true,
+    "textures": true
+  },
+  "issues": [
+    {
+      "group": "naming",
+      "code": "texture_name",
+      "file": "Textures/T_TongWater_550_BC.png",
+      "message": "贴图名称或用途后缀不符合规范。",
+      "fix": "改为 T_TongWater_550_D.png",
+      "severity": "error"
+    }
+  ],
+  "model_count": 2,
+  "texture_count": 4,
+  "skipped": [
+    "Preview/BodyMask.png",
+    "Preview/Mask_ID.png",
+    "Preview/TongWater.png",
+    "Preview/UE_TongWater.png",
+    "Source/Label_TongWater.png",
+    "Source/Mountains.png",
+    "Source/TongLogo1920.png"
+  ],
+  "manual": [
+    "对照参考图确认实物尺寸、正面朝 UE 的 Y+、轴心与装配位置。导入器的单位换算不代表 UE 缩放。",
+    "检查法线朝向、平滑、UV 拉伸和有意镜像。UE 内复查简单碰撞、LOD、材质依赖和交互。",
+    "确认基础色观感、法线方向和 ORM 的 RGB 分别对应环境光遮蔽、粗糙度、金属度。检查 UE 压缩和 sRGB。"
+  ],
+  "submission": "MineralWater",
+  "generated_at": "2026-12-29T14:48:47+08:00"
+}

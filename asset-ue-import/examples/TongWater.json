@@ -1,0 +1,43 @@
+{
+  "prefab": "/Game/TongWorld/Prefab/MineralWater",
+  "textures": {
+    "T_TongWater_D": "Textures/T_TongWater_BC.tga",
+    "T_TongWater_N": "Textures/T_TongWater_N.tga",
+    "T_TongWater_ORM": "Textures/T_TongWater_ORM.tga"
+  },
+  "instances": {
+    "MI_TongWater_Body": {
+      "master": "M_Glass"
+    },
+    "MI_TongWater_Print": {
+      "master": "M_PBR",
+      "textures": {
+        "D": "T_TongWater_D",
+        "N": "T_TongWater_N",
+        "ORM": "T_TongWater_ORM"
+      }
+    },
+    "MI_TongWater_LiquidPreview": {
+      "master": "M_Translucent",
+      "scalars": {
+        "Opacity": 0.15
+      }
+    }
+  },
+  "meshes": {
+    "SM_TongWater_Body": {
+      "file": "FBX/SM_TongWater_Body.fbx",
+      "slots": {
+        "MI_TongWater": "MI_TongWater_Body",
+        "MI_TongWater_Print": "MI_TongWater_Print",
+        "MI_Pool_04": "MI_TongWater_LiquidPreview"
+      }
+    },
+    "SM_TongWater_Cap": {
+      "file": "FBX/SM_TongWater_Cap.fbx",
+      "slots": {
+        "MI_TongWater_Print": "MI_TongWater_Print"
+      }
+    }
+  }
+}
