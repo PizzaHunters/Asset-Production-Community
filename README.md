@@ -8,7 +8,18 @@
 
 Codex 可以直接调用[独立质检工具](asset-validation/SKILL.md)，返回实测面数、问题文件、修改建议和报告路径。这类单次检查无需建任务单，也不用先打开桌面程序。
 
-[用 Codex 开始](#用-codex-开始) · [生产流程](#生产流程) · [质检与修复](#质检与修复) · [UE 与交互验收](#ue-与交互验收) · [手动操作](#手动操作) · [模块索引](#模块索引) · [制作规范](asset-specification/README.md) · [代码许可（MIT）](#开源许可)
+[平台架构](#平台架构) · [用 Codex 开始](#用-codex-开始) · [生产与验收](#生产流程) · [质检与修复](#质检与修复) · [UE 与交互验收](#ue-与交互验收) · [手动操作](#手动操作) · [模块索引](#模块索引) · [制作规范](asset-specification/README.md) · [代码许可（MIT）](#开源许可)
+
+## 平台架构
+
+Codex 从项目知识库读取制作标准，按各模块的操作说明选择工具，再用脚本核对交付物。图中的 Web 平台、第三方 AI 和资产管理平台是扩展方向，当前以 Codex 和本地工具为主。
+
+![TongSIM 三维资产生产平台架构图。Codex 协调项目知识库、技能库与工具库，组织资产生产、验证和评审。](docs/images/platform-architecture.png)
+
+[查看架构原图](docs/images/platform-architecture.png) · [查看生产与验收流程](#生产流程)
+
+<details>
+<summary>展开查看 Codex 如何处理单项检查和多阶段任务</summary>
 
 ```mermaid
 flowchart TD
@@ -22,6 +33,8 @@ flowchart TD
     classDef main fill:#e6f6f2,stroke:#15816a,color:#125848
     class B,F main
 ```
+
+</details>
 
 ## 用 Codex 开始
 
@@ -66,6 +79,15 @@ cd Asset-Production-Community
 
 ## 生产流程
 
+深红色节点表示人工确认或验收，双向箭头表示修复后回到同一项质检。只交文件的任务在文件质检通过后进入验收，跳过 UE 环节。图中的语义标注和平台入库仍待接入。
+
+![三维资产生产与验收流程图。从需求、任务单和制作方案，到文件质检与返修、UE 配置与工程复检、人工验收和入库。](docs/images/asset-production-flow.png)
+
+[查看流程原图](docs/images/asset-production-flow.png) · [查看任务调度规则](asset-production/references/dispatch.md)
+
+<details>
+<summary>展开查看新建、复用和返修的不同路径</summary>
+
 ```mermaid
 flowchart TD
     A["Codex 读取需求与项目规范"] --> B["任务单 task.json · 制作方案 plan.json"]
@@ -91,7 +113,9 @@ flowchart TD
     class L result
 ```
 
-Codex 按任务阶段调用现有工具，制作和实测步骤以实际交付为准。只交文件的任务跳过 UE。检索、效果图评审、语义标注和发布按任务配置启用。工作台中的独立检查不会改写任务或 UE 工程。
+</details>
+
+检索和效果图评审按任务配置启用。独立检查不会改写任务或 UE 工程。
 
 ### 一张任务单怎么用
 
