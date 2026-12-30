@@ -93,6 +93,10 @@ def _metadata(page, source, kind, version):
         if state not in {"pass", "fail", "review", "incomplete", "example"}:
             return None
         detail = f"{data['triangles']:,} 三角面 · {data['errors']} 个错误 · {data['warnings']} 个警告"
+        values = [g["percent"] for g in data.get("uv_utilization", [])]
+        if values:
+            uv = f"最低利用率 {min(values)}%" if None not in values else "利用率未测全"
+            detail += f" · UV0 {uv}"
         row.update(kind="qc", repaired=isinstance(data.get("repair"), dict), name=data.get("submission") or page.stem, state=state, detail=detail)
     return row
 

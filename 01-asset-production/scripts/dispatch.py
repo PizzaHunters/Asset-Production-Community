@@ -254,6 +254,7 @@ def inspect_task(path, write=False):
             require(page.read_text("utf-8") == body, "此版本已有其他 HTML 报告")
         write_new(result, receipt)
     return {"status": report["status"], "html": str(page), "json": str(output), "result": str(result),
+            "uv_utilization": report["uv_utilization"],
             "outcome": receipt["outcome"], "state": flow.state()}
 
 

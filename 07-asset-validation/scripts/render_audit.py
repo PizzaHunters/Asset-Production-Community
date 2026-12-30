@@ -113,6 +113,31 @@ def html(report, title, when):
         body.append("<h2>网格实测</h2>")
         body.append(table(["FBX / 网格", "三角面", "顶点", "尺寸 XYZ（cm）", "退化 / 重复面", "非流形边", "UV 越界 / 重叠"], models))
         body.append('<p class="muted">按导入后的单网格统计，UV0 越界按面角计数，重叠按三角形对计数。尺寸为场景空间包围盒。</p>')
+    if r.get("uv_utilization"):
+        body.append("<h2>UV0 利用率</h2>")
+        rows = []
+        for group in r["uv_utilization"]:
+            value, minimum, target = group["percent"], group["minimum"], group["target"]
+            label = esc(group["texture_set"] or "单网格估算")
+            members = "<br>".join(
+                esc(item["mesh"]) + (" · 未测" if item["percent"] is None else f' · {item["percent"]}%')
+                for item in group["members"])
+            if value is None:
+                level, verdict = "incomplete", "未测"
+            elif value < minimum:
+                level, verdict = "error", "不合格"
+            elif value < target:
+                level, verdict = "warning", "建议优化"
+            else:
+                level, verdict = "pass", "达到推荐值"
+            total = "—" if value is None else f"{value}%"
+            rows.append(f'<td class="file">{label}</td><td class="file">{members}</td>'
+                        f'<td>{total}</td><td>{minimum}% / {target}%</td><td class="{level}">{verdict}</td>')
+        body.append(table(["贴图组", "参与网格及各自占比", "去重利用率", "最低 / 推荐", "结论"], rows))
+        body.append('<p class="muted">按 UV0 在 0–1 内的覆盖面积计算，重叠只计一次。'
+                    '共享贴图按整组判断，单个部件不单独考核。无贴图引用时按单网格估算，仅部分材质可识别时请补齐引用再测。</p>')
+    elif models:
+        body.append('<p class="muted">UV0 利用率未测。</p>')
     if textures:
         body.append("<h2>贴图实测</h2>")
         body.append(table(["文件", "格式", "分辨率", "通道数", "每像素位数"], textures))

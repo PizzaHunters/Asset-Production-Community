@@ -39,6 +39,16 @@ def inspect(root, flow):
     return report
 
 
+def is_uv_advice(issue):
+    return (issue.get("group") == "uv" and issue.get("code") == "uv_utilization"
+            and issue.get("severity") == "warning")
+
+
+def can_clean_loose(report):
+    other = [i for i in report.get("issues", []) if not is_uv_advice(i)]
+    return bool(other) and all(i["code"] == "loose" for i in other)
+
+
 def receipt(report):
     ctx = report["scope"]
     status = report["status"]
@@ -57,7 +67,7 @@ def receipt(report):
             result["triangles"] = report["per_model"]
         if outcome == "failed":
             # Only well-defined loose-geometry cleanup is routed to automatic repair.
-            result["auto_fix"] = bool(report["issues"]) and all(i["code"] == "loose" for i in report["issues"])
+            result["auto_fix"] = can_clean_loose(report)
     return result
 
 

@@ -27,7 +27,7 @@ def prepare(root, flow, load):
     require(report.get("scope") == scope and report.get("rules") == limits(flow.task)
             and report.get("inputs") == expected, "质检报告与本次修复任务不匹配。")
     require(previous.get("auto_fix") is True and report.get("status") == "fail"
-            and report.get("issues") and all(i["code"] == "loose" for i in report["issues"]),
+            and pipeline_audit.can_clean_loose(report),
             "自动返修只处理孤立顶点，不接受其他问题或未完成的检查。")
     targets = {k: f"{k.split('/')[0]}/r{flow.revision}/{Path(k).name}" for k in sorted(files)}
     return report, files, targets
@@ -39,7 +39,10 @@ def candidate_files(report):
 
 
 def check_result(before, after, digests):
-    require(after.get("status") == "pass" and not after.get("issues")
+    advice = [i for i in before["issues"] if pipeline_audit.is_uv_advice(i)]
+    require(after.get("status") == ("review" if advice else "pass")
+            and after.get("issues", []) == advice
+            and after.get("uv_utilization") == before.get("uv_utilization")
             and after.get("rules") == before["rules"] and after.get("inputs") == digests
             and after.get("per_model") == before["per_model"],
             "修复后复检未通过，或产物、规则、各部件面数发生变化。")

@@ -46,7 +46,7 @@ def main():
     page, data = folder / "report.html", folder / "report.json"
     data.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     page.write_text(html(report, src.name, now.strftime("%Y-%m-%d %H:%M:%S %z")), encoding="utf-8")
-    summary = {key: report[key] for key in ("status", "errors", "warnings", "incomplete", "triangles")}
+    summary = {key: report[key] for key in ("status", "errors", "warnings", "incomplete", "triangles", "uv_utilization")}
     print(json.dumps({**summary, "html": str(page), "json": str(data)}, ensure_ascii=False))
     return EXIT[report["status"]]
 

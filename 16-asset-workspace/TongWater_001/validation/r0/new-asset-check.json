@@ -77,7 +77,15 @@
           "uv_degenerate": 0,
           "uv_overlap": 0,
           "uv_mirrored": 45,
-          "uv_name": "UV0"
+          "uv_name": "UV0",
+          "uv_sets": [
+            {
+              "texture_set": "T_TongWater",
+              "local_percent": 74.8553,
+              "percent": 80.0057
+            }
+          ],
+          "uv_utilization": 74.8553
         }
       ],
       "ignored": []
@@ -129,7 +137,15 @@
           "uv_degenerate": 0,
           "uv_overlap": 0,
           "uv_mirrored": 24,
-          "uv_name": "UV0"
+          "uv_name": "UV0",
+          "uv_sets": [
+            {
+              "texture_set": "T_TongWater",
+              "local_percent": 5.1503,
+              "percent": 80.0057
+            }
+          ],
+          "uv_utilization": 5.1503
         }
       ],
       "ignored": []
@@ -246,6 +262,24 @@
       "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
     }
   ],
+  "uv_utilization": [
+    {
+      "texture_set": "T_TongWater",
+      "percent": 80.0057,
+      "minimum": 70,
+      "target": 80,
+      "members": [
+        {
+          "mesh": "models/SM_TongWater_Body.fbx",
+          "percent": 74.8553
+        },
+        {
+          "mesh": "models/SM_TongWater_Cap.fbx",
+          "percent": 5.1503
+        }
+      ]
+    }
+  ],
   "model_count": 2,
   "texture_count": 4,
   "skipped": [
@@ -319,5 +353,5 @@
     ]
   },
   "submission": "TongWater_001",
-  "generated_at": "2026-12-30T17:20:47+08:00"
+  "generated_at": "2026-12-30T19:00:26+08:00"
 }

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 资源命名 | 前缀、资产名、部件、变体与贴图后缀。新增名称与全项目及同批资产查重，重点检查 `BP_`、`SM_` | [资产命名规范](../01-asset-standards/01-asset-naming.md) |
 | 目录与依赖 | 共用和专用资源归属、测试引用 | [内容目录结构](../01-asset-standards/02-content-directory-structure.md) |
-| 静态网格体 | 面数、朝向、比例、轴心、法线、UV、碰撞 | [静态网格体规范](../01-asset-standards/03-static-mesh.md) |
+| 静态网格体 | 面数、朝向、比例、轴心、法线、UV、碰撞。各贴图组 UV0 利用率最低 70%，推荐 ≥ 80% | [静态网格体规范](../01-asset-standards/03-static-mesh.md) |
 | 材质与贴图 | 母材质、实例、ORM 通道、压缩和实际尺寸 | [材质贴图规范](../01-asset-standards/04-materials-and-textures.md) · [核心材质球使用规范与配置说明](../01-asset-standards/05-core-materials.md) |
 
 ## （二）按功能复查

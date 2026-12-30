@@ -7,6 +7,7 @@ from unittest.mock import patch
 import test_dispatch
 from dispatch import inspect_task, load, repair_task, update
 import repair
+import repair_pipeline
 
 
 class FileRepair(unittest.TestCase):
@@ -75,6 +76,19 @@ class FileRepair(unittest.TestCase):
         self.assertEqual(review["status"], "pass")
         self.assertEqual(update(self.path, load(Path(review["result"])))["stage"], "final_review")
         self.assertEqual(self.probe.call_count, 3)  # staging, registered set, independent receipt verification
+
+    def test_unchanged_uv_advice_can_survive_loose_cleanup(self):
+        note = {"group": "uv", "code": "uv_utilization", "severity": "warning"}
+        before = {"issues": [{"code": "loose"}, note], "inputs": {"a": "old"},
+                  "measurements": {"a": {"meshes": [{"loose": 1}]}}, "rules": {}, "per_model": {},
+                  "uv_utilization": [{"percent": 75}]}
+        after = {**before, "status": "review", "issues": [note], "inputs": {"a": "new"}}
+        repair_pipeline.check_result(before, after, after["inputs"])
+        with self.assertRaises(ValueError):
+            repair_pipeline.check_result(before, {**after, "uv_utilization": []}, after["inputs"])
+        with self.assertRaises(ValueError):
+            repair_pipeline.check_result(before, {**after, "issues": [note, {"code": "uv_overlap"}]},
+                                         after["inputs"])
 
     def test_unexpected_changes_do_not_replace_registered_files(self):
         result = repair_task(self.path, write=True)

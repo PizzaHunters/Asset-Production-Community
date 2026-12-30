@@ -13,6 +13,9 @@ import sys
 import bpy
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from uv_coverage import Coverage, texture_set
+
 
 def uv_overlaps(triangles):
     """Count triangle pairs with overlapping interiors, not seams or shared points.
@@ -58,7 +61,8 @@ def uv_overlaps(triangles):
     return count
 
 
-def uv_metrics(mesh):
+def uv_metrics(obj):
+    mesh = obj.data
     data = dict(uv_layers=len(mesh.uv_layers), uv_outside=0, uv_degenerate=0,
                 uv_overlap=None, uv_mirrored=0)
     if not mesh.uv_layers or not mesh.loop_triangles:
@@ -74,6 +78,22 @@ def uv_metrics(mesh):
     data.update(uv_outside=int(np.any((uv < -1e-7) | (uv > 1 + 1e-7), axis=1).sum()),
                 uv_degenerate=int((~valid).sum()), uv_mirrored=int((signed < -1e-14).sum()),
                 uv_overlap=uv_overlaps(tri[valid]), uv_name=layer.name)
+    # Keep UVs grouped by the texture set used on each face. Unresolved slots
+    # get a mesh-local estimate, never a union with other unrelated FBX files.
+    slots, canonical = {}, {}
+    for index, slot in enumerate(obj.material_slots):
+        tree = slot.material.node_tree if slot.material else None
+        if tree:
+            name = texture_set(node.image.name for node in tree.nodes
+                               if node.type == "TEX_IMAGE" and node.image)
+            if name:
+                slots[index] = canonical.setdefault(name.casefold(), name)
+    parts = {}
+    for face, keep, points in zip(mesh.loop_triangles, valid, tri):
+        triangles = parts.setdefault(slots.get(face.material_index), [])
+        if keep:
+            triangles.append(points.tolist())
+    data["_uv_parts"] = parts
     return data
 
 
@@ -117,7 +137,7 @@ def mesh_metrics(obj):
         loose=loose_vertices + loose_edges, boundary=sum(n == 1 for n in counts.values()),
         non_manifold=sum(n != 2 for n in counts.values()) + loose_edges,
         winding=sum(n == 2 and directed[key] != 0 for key, n in counts.items()),
-        ngons=sum(len(f.vertices) > 4 for f in m.polygons), **uv_metrics(m))
+        ngons=sum(len(f.vertices) > 4 for f in m.polygons), **uv_metrics(obj))
 
 
 def ignored(obj):
@@ -176,13 +196,19 @@ def measure_image(path):
 def main():
     request, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
     results = {}
+    coverage = Coverage()
     for item in json.loads(request.read_text(encoding="utf-8-sig")):
         try:
             path = Path(item["path"]).resolve(strict=True)
             probe = measure_fbx if path.suffix.lower() == ".fbx" else measure_image
-            results[item["id"]] = probe(path)
+            info = probe(path)
+            for mesh in info.get("meshes", []):
+                if "_uv_parts" in mesh:
+                    coverage.measure(mesh, mesh.pop("_uv_parts"))
+            results[item["id"]] = info
         except Exception as exc:
             results[item["id"]] = {"error": str(exc).replace(str(item["path"]), item["id"])[:300]}
+    coverage.finish()
     output.write_text(json.dumps(results, ensure_ascii=False, allow_nan=False), encoding="utf-8")
 
 

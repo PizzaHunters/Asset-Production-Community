@@ -8,6 +8,8 @@ import asset_names
 from scan_assets import IMAGE, digest, probe
 
 VERSION = "1.0"
+UV_MINIMUM = 70
+UV_TARGET = 80
 LABELS = {"naming": "资源命名", "transforms": "尺寸与变换", "topology": "网格与面数",
           "uv": "主 UV", "textures": "贴图与通道"}
 SUFFIX = {"D", "DA", "N", "ORM", "Mask", "A", "R", "M", "AO", "E", "S", "B"}
@@ -49,6 +51,7 @@ def limits(task=None, maximum=None, pbr=False):
 
 def evaluate(measured, rules):
     issues, counts = [], {}
+    coverage = {}
     models, maps = [], []
     groups, seen = defaultdict(set), {}
     checked = set(LABELS) - {"textures"}
@@ -117,6 +120,20 @@ def evaluate(measured, rules):
             if not m["uv_layers"]:
                 add("uv", "no_uv", loc, "缺少主 UV。", "展开 UV0 并检查贴图对齐。")
                 continue
+            sets = m.get("uv_sets", [])
+            if not sets and "uv_utilization" in m:
+                value = m["uv_utilization"]
+                sets = [{"texture_set": None, "percent": value, "local_percent": value}]
+            for record in sets:
+                name = record["texture_set"]
+                key = ("set", name.casefold()) if name else ("mesh", loc)
+                group = coverage.setdefault(key, {
+                    "texture_set": name, "percent": record["percent"],
+                    "minimum": UV_MINIMUM, "target": UV_TARGET, "members": [],
+                })
+                if record.get("unresolved"):
+                    group["unresolved"] = True
+                group["members"].append({"mesh": loc, "percent": record["local_percent"]})
             if m["uv_outside"]:
                 add("uv", "uv_bounds", loc, f"主 UV 越出 0–1 范围，计数 {m['uv_outside']}。",
                     "检查是否为有意平铺，独立贴图应收回 0–1。", "warning")
@@ -127,6 +144,22 @@ def evaluate(measured, rules):
             elif m["uv_overlap"]:
                 add("uv", "uv_overlap", loc, f"存在 {m['uv_overlap']} 对重叠 UV 三角面。",
                     "确认镜像或共用区域是否有意堆叠。", "warning")
+
+    for group in coverage.values():
+        value = group["percent"]
+        loc = group["texture_set"] or group["members"][0]["mesh"]
+        if group.get("unresolved"):
+            add("uv", "uv_assignment", loc, "同一网格有部分材质无法确定所属贴图组。",
+                "核对 FBX 中的材质与贴图引用，补齐后重新检测。", "incomplete")
+        elif value is None:
+            add("uv", "uv_utilization_unmeasured", loc, "UV0 利用率超出计算预算，未测。",
+                "分批检查独立贴图，或在建模软件中复核整套 UV。", "incomplete")
+        elif value < UV_TARGET:
+            failed = value < UV_MINIMUM
+            limit = f"最低要求 {UV_MINIMUM}%" if failed else f"推荐值 {UV_TARGET}%"
+            add("uv", "uv_utilization", loc, f"UV0 利用率 {value}%，低于{limit}。",
+                "先核对共享贴图。保持像素密度与安全间距，旋转、重排 UV 岛以减少空白。",
+                "error" if failed else "warning")
 
     if not models:
         add("topology", "no_fbx", "交付目录", "未找到可检查的 FBX。", "选择 FBX 或指向解压后的交付目录。")
@@ -162,6 +195,7 @@ def evaluate(measured, rules):
         checks.update(topology=False, transforms=False, uv=False)
     return {"status": status, "errors": errors, "warnings": warnings, "incomplete": incomplete,
             "triangles": total, "per_model": counts, "checks": checks, "issues": issues,
+            "uv_utilization": list(coverage.values()),
             "model_count": len(models), "texture_count": len(maps)}
 
 

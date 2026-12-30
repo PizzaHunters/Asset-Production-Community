@@ -211,7 +211,10 @@ class Desktop:
         data = result[0]
         _, title, color = STATUS[data["status"]]
         self.status.configure(text=title, fg=color)
-        self.summary.configure(text=f"三角面 {data['triangles']:,}     错误 {data['errors']}     警告 {data['warnings']}")
+        values = [g["percent"] for g in data.get("uv_utilization", [])]
+        uv = f"UV0 最低利用率 {min(values)}%" if values and None not in values else "UV0 利用率未测全"
+        self.summary.configure(text=f"三角面 {data['triangles']:,}    {uv}    "
+                                    f"错误 {data['errors']}    警告 {data['warnings']}")
         self.path.set(data["html"])
         self.open_btn.configure(state="normal")
 
