@@ -7,7 +7,9 @@
     "category": "MineralWater",
     "version": 1,
     "brief": "550 mL 写实矿泉水瓶，瓶身与瓶盖分开导出。透明瓶身、红色瓶盖，包装纸印通院标志与“通院矿泉水”。共用一套 PBR 贴图，另交独立分区遮罩。",
-    "references": []
+    "references": [
+      "references/TongLogo.png"
+    ]
   },
   "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
   "requirements": {
@@ -39,7 +41,8 @@
       "在效果图中核对通院标志和中文包装，制作前确认原图来源。",
       "检查瓶身与瓶盖装配，整瓶按 LOD 0 统计三角面。",
       "ORM 按 R 环境光遮蔽、G 粗糙度、B 金属度打包。遮罩可区分瓶身、瓶盖及防盗环、包装纸和水体。",
-      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。"
+      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。",
+      "核对 BaseObject 继承链。缩略图与 BP 同名，使用定稿棚拍效果、512 × 512 透明 PNG。JSON 标注信息文件与 BP 同名且对象路径一致。"
     ]
   },
   "target": {
@@ -51,7 +54,7 @@
       "instances": [
         "MI_TongWater"
       ],
-      "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TongWater"
+      "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TW_TongWater"
     },
     "annotation": true,
     "publish": false

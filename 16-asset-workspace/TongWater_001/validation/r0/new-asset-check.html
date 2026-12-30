@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>TongWater_001 · 资产质检</title><style>
+*{box-sizing:border-box} body{margin:0;background:#f0f3f6;color:#14283a;font:15px/1.65 'Microsoft YaHei UI',system-ui,sans-serif}
+main{max-width:1160px;margin:32px auto;background:white;padding:42px 52px;border-top:5px solid #aa2130}
+header,.section{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+.tag{font-weight:750;color:#ac2334;font-size:14px;letter-spacing:.04em}
+h1{font-size:30px;line-height:1.35;margin:12px 0 6px;overflow-wrap:anywhere}
+h2{font-size:20px;margin:32px 0 10px}
+h3{margin:0;font-size:18px}
+small,.muted,footer{color:#556a7c;font-size:13px}
+.outcome{font-size:23px;font-weight:700}
+.fail,.error{color:#b21e35}.review,.warning,.incomplete{color:#945305}.pass{color:#097452}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#162c40;color:white;margin:26px 0 14px;padding:22px 26px;gap:20px}
+.metrics b{font-weight:650;font-size:26px;line-height:1.3;display:block}
+.metrics span{display:block;color:#d6e1ea;font-size:13px;margin-top:5px}
+.ruleline{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;font-weight:600}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th{background:#eaf0f5;font-size:13px;white-space:nowrap}
+td,th{padding:11px 12px;border-bottom:1px solid #dce4eb;vertical-align:top}
+td.file{min-width:160px;max-width:300px;overflow-wrap:anywhere;font-weight:550}
+td em{font-style:normal;font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:1px solid #bdcbd6}
+.instruction{color:#42586a} .nowrap{white-space:nowrap}p{margin:.5em 0}
+footer{border-top:1px solid #ced8e0;padding-top:12px;margin-top:25px}
+button{background:#fff;color:#21384b;border:1px solid #a9bdcb;font:inherit;font-size:13px;cursor:pointer;padding:6px 15px}
+button:hover{background:#eaf0f5}
+summary{cursor:pointer;font-weight:600;margin-top:18px}ul{margin:10px 0 12px;padding-left:22px}
+details,li{overflow-wrap:anywhere}
+@media(max-width:760px){main{margin:0;padding:21px 16px}.metrics{grid-template-columns:1fr 1fr;padding:16px}h1{font-size:24px}}
+@media print{body,main{margin:0;background:white;padding:0}main{border:0}.metrics,.metrics span{background:white;color:#152839;padding:6px 0}h2{break-after:avoid}tr{break-inside:avoid}button{display:none}.scroll{overflow:visible}td,th{font-size:10px;padding:5px}}
+</style></head><body><main>
+<header><div class="tag">TongSIM / TongWorld　资产文件质检</div><button onclick="window.print()">打印 / 保存 PDF</button></header>
+<div class="section"><h1>TongWater_001</h1><div class="outcome fail">未通过</div></div>
+<div class="muted">2026-12-30 17:20:47 +0800　·　对照任务单 TongWater_001　·　按任务清单检查贴图</div>
+<div class="metrics"><div><b>2 / 4</b><span>FBX / 贴图文件</span></div><div><b>2,986</b><span>已统计的 LOD 0 三角面 · 上限 3,000</span></div><div><b>5</b><span>不符合项</span></div><div><b>0 / 0</b><span>需复核 / 未完成</span></div></div><div class="ruleline"><span class="error">资源命名　不符合</span><span class="pass">尺寸与变换　通过</span><span class="pass">网格与面数　通过</span><span class="pass">主 UV　通过</span><span class="pass">贴图与通道　通过</span></div><p class="muted">拟新增名称查重 · 7 个名称。已查 TongSIM 工程及项目内容插件的磁盘文件。写入前须在 UE 内再次核对。</p><h2>问题与修改建议</h2><div class="scroll"><table><thead><tr><th>结论</th><th>文件 / 对象</th><th>实测问题</th><th>处理建议</th></tr></thead><tbody><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">models/SM_TongWater_Body.fbx</td><td>新增名称 SM_TongWater_Body 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Body</td><td class="instruction">新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。</td></tr><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">models/SM_TongWater_Cap.fbx</td><td>新增名称 SM_TongWater_Cap 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Cap</td><td class="instruction">新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。</td></tr><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">textures/T_TongWater_N.png</td><td>新增名称 T_TongWater_N 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/T_TongWater_N</td><td class="instruction">新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。</td></tr><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">textures/T_TongWater_ORM.png</td><td>新增名称 T_TongWater_ORM 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/T_TongWater_ORM</td><td class="instruction">新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。</td></tr><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">BP_TW_TongWater</td><td>新增名称 BP_TW_TongWater 已被占用。已有路径 /Game/TongWorld/Blueprints/Object/BP_TW_TongWater</td><td class="instruction">新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。</td></tr></tbody></table></div><h2>网格实测</h2><div class="scroll"><table><thead><tr><th>FBX / 网格</th><th>三角面</th><th>顶点</th><th>尺寸 XYZ（cm）</th><th>退化 / 重复面</th><th>非流形边</th><th>UV 越界 / 重叠</th></tr></thead><tbody><tr><td class="file">models/SM_TongWater_Body.fbx<br><small>SM_TongWater_Body</small></td><td>2,554</td><td>1,283</td><td>6.91 × 6.90 × 23.82</td><td>0 / 0</td><td>0</td><td>0 / 0</td></tr><tr><td class="file">models/SM_TongWater_Cap.fbx<br><small>SM_TongWater_Cap</small></td><td>432</td><td>218</td><td>3.36 × 3.36 × 1.61</td><td>0 / 0</td><td>0</td><td>0 / 0</td></tr></tbody></table></div><p class="muted">按导入后的单网格统计，UV0 越界按面角计数，重叠按三角形对计数。尺寸为场景空间包围盒。</p><h2>贴图实测</h2><div class="scroll"><table><thead><tr><th>文件</th><th>格式</th><th>分辨率</th><th>通道数</th><th>每像素位数</th></tr></thead><tbody><tr><td class="file">textures/T_TongWater_D.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr><tr><td class="file">textures/T_TongWater_Mask.tga</td><td>targa</td><td class="nowrap">2048 × 2048</td><td>4</td><td>32 bit</td></tr><tr><td class="file">textures/T_TongWater_N.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr><tr><td class="file">textures/T_TongWater_ORM.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr></tbody></table></div><h2>人工与工程复核</h2><ul><li>对照参考图确认实物尺寸、正面朝 UE 的 Y+、轴心与装配位置。导入器的单位换算不代表 UE 缩放。</li><li>检查法线朝向、平滑、UV 拉伸和有意镜像。UE 内复查简单碰撞、LOD、材质依赖和交互。</li><li>确认基础色观感、法线方向和 ORM 的 RGB 分别对应环境光遮蔽、粗糙度、金属度。检查 UE 压缩和 sRGB。</li></ul><details><summary>未计入的文件与对象（5）</summary><ul><li>concept/TongWater_Assembly.png</li><li>concept/TongWater_Studio.png</li><li>preview/r0/BP_TW_TongWater.png</li><li>references/TongLogo.png</li><li>source/Label_TongWater.png</li></ul></details><footer>资产制作规范 01 命名、03 静态网格体、04 材质贴图　·　检查器 v1.0　·　自动检查不代替最终验收</footer></main></body></html>

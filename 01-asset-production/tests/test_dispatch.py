@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from dispatch import Flow, check_evidence, init, load, lock, save, update
 from flow import OWNERS, TASK, SCHEMA, plan_path
 import planning
+import bp_delivery
 import pipeline_audit
 import ue_review
 
@@ -99,6 +100,9 @@ class Workflow(unittest.TestCase):
                 result["outputs"] = self.models()
             elif stage == "texture":
                 result["outputs"] = self.textures()
+            elif stage == "interaction":
+                delivery = current["interaction_delivery"]
+                result["outputs"] = delivery["outputs"]
             elif stage == "concept":
                 result["outputs"] = self.files("concept", ["view.png"])
             else:
@@ -144,6 +148,17 @@ class Workflow(unittest.TestCase):
             f.parent.mkdir(parents=True, exist_ok=True)
             if r["stage"] == "plan":
                 save(f, planning.build(self.flow(), OWNERS))
+            elif r["stage"] == "interaction" and outcome == "done":
+                from PIL import Image
+                package = self.flow().target["ue"]["blueprint"]
+                if f.name == "components.json":
+                    save(f, {"blueprint": package, "derives_base_object": True})
+                elif f.suffix == ".png":
+                    image = Image.new("RGBA", (512, 512))
+                    image.putpixel((256, 256), (200, 101, 11, 255))
+                    image.save(f)
+                else:
+                    save(f, bp_delivery.metadata_for(package, "bottle", "bottle"))
             elif r["stage"] == "ue_check" and outcome in ("done", "failed"):
                 report = ue_review.required_record(self.flow())
                 report.update(tester="test", build="fixture")
@@ -162,7 +177,7 @@ class Workflow(unittest.TestCase):
         self.step()
         self.assertEqual(self.flow().stage, "file_check")
 
-    def water(self):
+    def to_interaction(self):
         self.create(water_fixture())
         self.step()
         self.step(strategy="create")
@@ -173,9 +188,48 @@ class Workflow(unittest.TestCase):
         self.step()
         self.step(triangles={"SM_TongWater_Body": 2554, "SM_TongWater_Cap": 432})
         self.step()
+        self.assertEqual(self.flow().stage, "interaction")
+
+    def water(self):
+        self.to_interaction()
         self.step()
         self.step()
         self.assertEqual(self.flow().stage, "ue_check")
+
+    def test_interaction_delivery_is_required_before_annotation(self):
+        self.to_interaction()
+        before = self.path.read_bytes()
+        for missing in self.receipt()["outputs"]:
+            keep = [f for f in self.receipt()["outputs"] if f != missing]
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, "交互交付"):
+                self.step(outputs=keep)
+        r = self.receipt()
+        image, metadata, probe = (self.path.parent / f for f in r["outputs"])
+        wrong = self.path.parent / "preview/r0" / image.name
+        wrong.parent.mkdir(exist_ok=True, parents=True)
+        wrong.write_bytes(image.read_bytes())
+        with self.assertRaisesRegex(ValueError, "当前修订"):
+            update(self.path, {**r, "outputs": ["preview/r0/" + image.name, *r["outputs"][1:]]})
+        fields = load(probe)
+        for flag in (False, None):
+            save(probe, {**fields, "derives_base_object": flag})
+            with self.assertRaisesRegex(ValueError, "BaseObject"):
+                update(self.path, r)
+        save(probe, fields)
+        meta = load(metadata)
+        save(metadata, {"BP_Other": {}})
+        with self.assertRaisesRegex(ValueError, "顶层"):
+            update(self.path, r)
+        save(metadata, meta)
+        image.write_bytes(b"not a PNG")
+        with self.assertRaisesRegex(ValueError, "PNG"):
+            update(self.path, r)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.step()["stage"], "annotate")
+        image.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "交付文件已变化"):
+            self.step()
+
 
     def test_schema_and_init_no_overwrite(self):
         TASK.check_schema(SCHEMA)

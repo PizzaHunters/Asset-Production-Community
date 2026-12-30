@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "task_id": "TongWater_001",
   "revision": 0,
-  "input_hash": "7eff51f2ac998e8a447233d0dad1989f2c9f4950b538cf1ec2633654c7e91fae",
+  "input_hash": "9bc7044ac7dc35cc6a246d2ee866b8c9c093090d8bfdeaa117c9f348cc8643f5",
   "spec_revision": "686bdb8fe2d3c5227284c64d5f8076a85144e500",
   "asset": {
     "name": "TongWater",
@@ -10,7 +10,9 @@
     "category": "MineralWater",
     "version": 1,
     "brief": "550 mL 写实矿泉水瓶，瓶身与瓶盖分开导出。透明瓶身、红色瓶盖，包装纸印通院标志与“通院矿泉水”。共用一套 PBR 贴图，另交独立分区遮罩。",
-    "references": []
+    "references": [
+      "references/TongLogo.png"
+    ]
   },
   "strategy": "pending_search",
   "standards": [
@@ -73,10 +75,20 @@
         "instances": [
           "MI_TongWater"
         ],
-        "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TongWater"
+        "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TW_TongWater"
       },
       "annotation": true,
       "publish": false
+    },
+    "interaction": {
+      "base_class": "/Script/GrpcComponents.BaseObject",
+      "thumbnail": {
+        "file": "BP_TW_TongWater.png",
+        "width": 512,
+        "height": 512,
+        "transparent": true
+      },
+      "annotation": "BP_TW_TongWater.json"
     }
   },
   "steps": [
@@ -128,7 +140,7 @@
       "stage": "interaction",
       "module": "asset-interaction",
       "tool": "UE 蓝图",
-      "deliverable": "组件关系、初始状态和动作测试步骤"
+      "deliverable": "确认继承 BaseObject，交付同名 512 × 512 透明 PNG 缩略图和 JSON 标注信息文件，记录组件、初始状态和动作测试步骤"
     },
     {
       "stage": "annotate",
@@ -178,7 +190,8 @@
       "在效果图中核对通院标志和中文包装，制作前确认原图来源。",
       "检查瓶身与瓶盖装配，整瓶按 LOD 0 统计三角面。",
       "ORM 按 R 环境光遮蔽、G 粗糙度、B 金属度打包。遮罩可区分瓶身、瓶盖及防盗环、包装纸和水体。",
-      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。"
+      "在 UE 核对正面、透明排序、瓶口碰撞和交互。透明与液体材质需核实工程现有资源。",
+      "核对 BaseObject 继承链。缩略图与 BP 同名，使用定稿棚拍效果、512 × 512 透明 PNG。JSON 标注信息文件与 BP 同名且对象路径一致。"
     ],
     "max_auto_repairs_per_gate": 1
   }

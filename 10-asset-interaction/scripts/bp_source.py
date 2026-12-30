@@ -162,8 +162,11 @@ def from_probe(path, blueprint):
     data = read_json(path)
     check(data.get("blueprint") == blueprint, "UE 组件报告与蓝图路径不符")
     rows = data["components"]
+    derives = data.get("derives_base_object")
+    check(derives is None or isinstance(derives, bool), "BaseObject 继承判断应为布尔值或 null")
     item = {"path": blueprint, "name": blueprint.rsplit("/", 1)[-1],
             "parent": data.get("parent", ""), "source_type": "probe",
+            "derives_base_object": derives,
             "components": sorted({row["cls"] for row in rows}),
             "templates": [row["name"] + " · " + row["cls"] for row in rows],
             "refs": data.get("refs", []), "notices": data.get("findings", []), "hierarchy": rows}

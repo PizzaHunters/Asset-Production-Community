@@ -19,7 +19,7 @@ STEPS = {
     "texture": ("贴图工具", "按用途制作纹理并核对通道"),
     "file_check": ("Python、Blender", "逐部件统计三角面，提交文件质检报告"),
     "ue_import": ("UE 编辑器、UE Python", "导入目录、材质实例与碰撞配置记录"),
-    "interaction": ("UE 蓝图", "组件关系、初始状态和动作测试步骤"),
+    "interaction": ("UE 蓝图", "确认继承 BaseObject，交付同名 512 × 512 透明 PNG 缩略图和 JSON 标注信息文件，记录组件、初始状态和动作测试步骤"),
     "annotate": ("标注工具", "资产类别、属性、用途和语义标签"),
     "ue_check": ("UE 测试关卡", "工程质检报告与可复现的验证步骤"),
     "final_review": ("人工评审", "按验收项给出通过或退回意见"),
@@ -135,6 +135,8 @@ def build(flow, owners, design=None, *, revision=None, verify_specs=True):
             "max_auto_repairs_per_gate": flow.policy["max_auto_repairs"],
         },
     }
+    if req["interactions"]:
+        plan["delivery"]["interaction"] = flow.interaction_delivery()
     validate(PLAN, plan)
     return plan
 
@@ -143,6 +145,9 @@ def check(plan, flow, owners, revision, *, verify_specs=False):
     """Match facts against the accepted task, not the current mutable state or a later branch."""
     validate(PLAN, plan)
     expected = build(flow, owners, plan["design"], revision=revision, verify_specs=verify_specs)
+    # Replayed plans may predate the added deliverables. New submissions must include them.
+    if not verify_specs and "interaction" not in plan["delivery"]:
+        expected["delivery"].pop("interaction", None)
     for key, value in expected.items():
         if key == "steps":
             # Tool choices and prose may be refined by the planner; never change responsibility.

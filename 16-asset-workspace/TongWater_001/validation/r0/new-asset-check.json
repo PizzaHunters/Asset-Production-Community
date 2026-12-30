@@ -1,0 +1,323 @@
+{
+  "version": "1.0",
+  "scope": null,
+  "rules": {
+    "task_id": "TongWater_001",
+    "budget": 3000,
+    "pbr": false,
+    "models": [
+      "SM_TongWater_Body",
+      "SM_TongWater_Cap"
+    ],
+    "textures": [
+      "T_TongWater_D",
+      "T_TongWater_N",
+      "T_TongWater_ORM",
+      "T_TongWater_Mask"
+    ],
+    "blueprints": [
+      "BP_TW_TongWater"
+    ]
+  },
+  "inputs": {
+    "models/SM_TongWater_Body.fbx": "8c0c4090a73b5b50764f9f4c6d533f3e1ec5c93f2fccdc926f86515e5d46008c",
+    "models/SM_TongWater_Cap.fbx": "4980a7ad1f9676b7cf90d2d11e38d4254cb4cf2f58797dd5a5714175a01f0701",
+    "textures/T_TongWater_D.png": "a0e34649b63624a75120b97ae306960fc25fe6cff65d7d5822c786e693efe6ee",
+    "textures/T_TongWater_Mask.tga": "49343c534d14e45a0e2cee4f6ea61c2bfb45d7ebbc71e21aacd74da632fab280",
+    "textures/T_TongWater_N.png": "b54d5527dee3458df1cc181f2ae75e40c76047bb184dfb66f39e48cdd56a0221",
+    "textures/T_TongWater_ORM.png": "90856c63208eaad2ca47688cf49f5ad3f63690345028569e7cdddaf753081835"
+  },
+  "measurements": {
+    "models/SM_TongWater_Body.fbx": {
+      "meshes": [
+        {
+          "name": "SM_TongWater_Body",
+          "triangles": 2554,
+          "vertices": 1283,
+          "size_cm": [
+            6.913576,
+            6.899936,
+            23.820578
+          ],
+          "min_cm": [
+            -3.456788,
+            -3.463622,
+            -0.0
+          ],
+          "max_cm": [
+            3.456788,
+            3.436314,
+            23.820578
+          ],
+          "origin_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "mirrored_transform": false,
+          "materials": [
+            "MI_TongWater_PET",
+            "MI_TongWater_Print",
+            "MI_TongWater_Water"
+          ],
+          "degenerate": 0,
+          "duplicates": 0,
+          "loose": 0,
+          "boundary": 0,
+          "non_manifold": 0,
+          "winding": 0,
+          "ngons": 0,
+          "uv_layers": 1,
+          "uv_outside": 0,
+          "uv_degenerate": 0,
+          "uv_overlap": 0,
+          "uv_mirrored": 45,
+          "uv_name": "UV0"
+        }
+      ],
+      "ignored": []
+    },
+    "models/SM_TongWater_Cap.fbx": {
+      "meshes": [
+        {
+          "name": "SM_TongWater_Cap",
+          "triangles": 432,
+          "vertices": 218,
+          "size_cm": [
+            3.356883,
+            3.356883,
+            1.612001
+          ],
+          "min_cm": [
+            -1.678441,
+            -1.678441,
+            -0.0
+          ],
+          "max_cm": [
+            1.678441,
+            1.678441,
+            1.612001
+          ],
+          "origin_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "mirrored_transform": false,
+          "materials": [
+            "MI_TongWater_Print"
+          ],
+          "degenerate": 0,
+          "duplicates": 0,
+          "loose": 0,
+          "boundary": 0,
+          "non_manifold": 0,
+          "winding": 0,
+          "ngons": 0,
+          "uv_layers": 1,
+          "uv_outside": 0,
+          "uv_degenerate": 0,
+          "uv_overlap": 0,
+          "uv_mirrored": 24,
+          "uv_name": "UV0"
+        }
+      ],
+      "ignored": []
+    },
+    "textures/T_TongWater_D.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    },
+    "textures/T_TongWater_Mask.tga": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "depth": 32,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B",
+        "A"
+      ],
+      "format": "targa"
+    },
+    "textures/T_TongWater_N.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    },
+    "textures/T_TongWater_ORM.png": {
+      "width": 2048,
+      "height": 2048,
+      "channels": 3,
+      "depth": 24,
+      "bit_depth": 8,
+      "channel_names": [
+        "R",
+        "G",
+        "B"
+      ],
+      "format": "png"
+    }
+  },
+  "status": "fail",
+  "errors": 5,
+  "warnings": 0,
+  "incomplete": 0,
+  "triangles": 2986,
+  "per_model": {
+    "SM_TongWater_Body": 2554,
+    "SM_TongWater_Cap": 432
+  },
+  "checks": {
+    "naming": false,
+    "transforms": true,
+    "topology": true,
+    "uv": true,
+    "textures": true
+  },
+  "issues": [
+    {
+      "group": "naming",
+      "code": "project_name_taken",
+      "file": "models/SM_TongWater_Body.fbx",
+      "severity": "error",
+      "message": "新增名称 SM_TongWater_Body 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Body",
+      "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
+    },
+    {
+      "group": "naming",
+      "code": "project_name_taken",
+      "file": "models/SM_TongWater_Cap.fbx",
+      "severity": "error",
+      "message": "新增名称 SM_TongWater_Cap 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Cap",
+      "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
+    },
+    {
+      "group": "naming",
+      "code": "project_name_taken",
+      "file": "textures/T_TongWater_N.png",
+      "severity": "error",
+      "message": "新增名称 T_TongWater_N 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/T_TongWater_N",
+      "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
+    },
+    {
+      "group": "naming",
+      "code": "project_name_taken",
+      "file": "textures/T_TongWater_ORM.png",
+      "severity": "error",
+      "message": "新增名称 T_TongWater_ORM 已被占用。已有路径 /Game/TongWorld/Prefab/Food_Drinks/T_TongWater_ORM",
+      "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
+    },
+    {
+      "group": "naming",
+      "code": "project_name_taken",
+      "file": "BP_TW_TongWater",
+      "severity": "error",
+      "message": "新增名称 BP_TW_TongWater 已被占用。已有路径 /Game/TongWorld/Blueprints/Object/BP_TW_TongWater",
+      "fix": "新资源请另取全项目唯一名称。直接复用时只引用原资源，不再导入同名副本。"
+    }
+  ],
+  "model_count": 2,
+  "texture_count": 4,
+  "skipped": [
+    "concept/TongWater_Assembly.png",
+    "concept/TongWater_Studio.png",
+    "preview/r0/BP_TW_TongWater.png",
+    "references/TongLogo.png",
+    "source/Label_TongWater.png"
+  ],
+  "manual": [
+    "对照参考图确认实物尺寸、正面朝 UE 的 Y+、轴心与装配位置。导入器的单位换算不代表 UE 缩放。",
+    "检查法线朝向、平滑、UV 拉伸和有意镜像。UE 内复查简单碰撞、LOD、材质依赖和交互。",
+    "确认基础色观感、法线方向和 ORM 的 RGB 分别对应环境光遮蔽、粗糙度、金属度。检查 UE 压缩和 sRGB。"
+  ],
+  "name_check": {
+    "source": "live",
+    "message": "已查 TongSIM 工程及项目内容插件的磁盘文件。写入前须在 UE 内再次核对。",
+    "rows": [
+      {
+        "name": "SM_TongWater_Body",
+        "paths": [
+          "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Body"
+        ],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "SM_TongWater_Cap",
+        "paths": [
+          "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Cap"
+        ],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "T_TongWater_D",
+        "paths": [],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "T_TongWater_Mask",
+        "paths": [],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "T_TongWater_N",
+        "paths": [
+          "/Game/TongWorld/Prefab/Food_Drinks/T_TongWater_N"
+        ],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "T_TongWater_ORM",
+        "paths": [
+          "/Game/TongWorld/Prefab/Food_Drinks/T_TongWater_ORM"
+        ],
+        "count": 1,
+        "invalid": false
+      },
+      {
+        "name": "BP_TW_TongWater",
+        "paths": [
+          "/Game/TongWorld/Blueprints/Object/BP_TW_TongWater"
+        ],
+        "count": 1,
+        "invalid": false
+      }
+    ]
+  },
+  "submission": "TongWater_001",
+  "generated_at": "2026-12-30T17:20:47+08:00"
+}

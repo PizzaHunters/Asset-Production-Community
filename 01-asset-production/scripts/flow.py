@@ -132,6 +132,19 @@ class Flow:
             if files:
                 yield key, files
 
+    def interaction_delivery(self):
+        package = self.target["ue"]["blueprint"]
+        name = package.rsplit("/", 1)[-1]
+        return {"base_class": "/Script/GrpcComponents.BaseObject",
+                "thumbnail": {"file": name + ".png", "width": 512, "height": 512, "transparent": True},
+                "annotation": name + ".json"}
+
+    def interaction_paths(self):
+        delivery = self.interaction_delivery()
+        return [f"preview/r{self.revision}/{delivery['thumbnail']['file']}",
+                f"output/r{self.revision}/{delivery['annotation']}",
+                f"validation/r{self.revision}/components.json"]
+
     def describe(self):
         result = {"task_id": self.task["task_id"], **self.state(),
                   "module": "human" if self.blocked else OWNERS.get(self.stage),
@@ -139,6 +152,12 @@ class Flow:
                   "checks": self.checks(), "repair_gate": self.repair_gate,
                   "repairs": self.repairs, "active_outputs": {
                       k: list(files) for k, files in self.effective_files()}}
+        if self.stage == "interaction" and not self.blocked:
+            delivery = self.interaction_delivery()
+            result["interaction_delivery"] = {
+                **delivery, "blueprint": self.target["ue"]["blueprint"],
+                "outputs": self.interaction_paths(),
+            }
         if self.blocked or self.stage == "repair":
             result["reason"] = self.task["history"][-1]["result"]["summary"]
         return result

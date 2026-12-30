@@ -90,6 +90,21 @@ class TestReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_json(f)
 
+    def test_inheritance_report_keeps_three_states(self):
+        with TemporaryDirectory() as temp:
+            p = Path(temp) / "components.json"
+            for flag in (True, False, None, "false"):
+                p.write_text(json.dumps({"blueprint": BP, "components": [], "parent": "/Game/BP_Parent",
+                                         "derives_base_object": flag}), encoding="utf8")
+                if isinstance(flag, str):
+                    with self.assertRaises(ValueError):
+                        from_probe(p, BP)
+                    continue
+                data = build(task(), from_probe(p, BP), BP)
+                self.assertIs(data["derives_base_object"], flag)
+                self.assertEqual(data["record"]["scope"], "unresolved" if flag is False else "target")
+                self.assertIn("BP_Bottle.png", "".join(data["findings"]))
+
     def test_snapshot_and_output(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

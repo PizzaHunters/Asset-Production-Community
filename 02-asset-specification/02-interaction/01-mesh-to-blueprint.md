@@ -10,7 +10,7 @@
 
 ### 1. BaseObject
 
-TongSim 定义的抽象 Actor 类别，即 `BaseObject`。所有资产蓝图都以它为父类。
+所有新增可交互蓝图必须直接或间接继承 TongSIM 的抽象类 `BaseObject`（`/Script/GrpcComponents.BaseObject`）。历史资产不追溯整改。
 
 **挂载内容**　`BaseObject` 上挂载了平台所用到的数据、组件以及各种接口，蓝图继承后即可直接使用这些能力。
 
@@ -30,7 +30,7 @@ TongSim 定义的抽象 Actor 类别，即 `BaseObject`。所有资产蓝图都�
 
 **创建入口**　在内容浏览器任意空白处右键，选择新建蓝图类（Blueprint Class）。
 
-**选择父类**　父类选择 `BaseObject`，确保继承平台定义的抽象 Actor 及数据、组件与接口能力。
+**选择父类**　选择 `BaseObject` 或其派生类。在 UE 中核对目标蓝图的实际继承链。
 
 ![选择 BaseObject 作为父类](../images/mesh-to-blueprint/01_select_base_object.png)
 
@@ -48,11 +48,49 @@ TongSim 定义的抽象 Actor 类别，即 `BaseObject`。所有资产蓝图都�
 
 ### 3. 保存与验证
 
-**保存资产**　保存蓝图即完成基础配置。建议保存在与静态网格体相同的内容目录下，便于查找与复用。
+**保存资产**　按[内容目录结构](../01-asset-standards/02-content-directory-structure.md)将场景物体交互蓝图保存到 `Content/TongWorld/Blueprints/Object/` 下。
 
 **验证方式**　将蓝图拖入场景，确认模型正常显示、组件完整，并能被平台识别、响应交互调用。
 
-## （四）规范与注意事项
+## （四）交互资产交付
+
+每个新增可交互蓝图随附一张 `<蓝图名>.png` 和一个 `<蓝图名>.json`。两份文件单独交付，不覆盖工程中的原图或已有资产。
+
+### 1. 缩略图
+
+**命名**　缩略图文件名与 BP 资产名完全一致，保留 `BP_` 前缀、大小写、下划线和编号，仅添加 `.png` 扩展名。例如 `BP_Chair_01` 对应 `BP_Chair_01.png`。
+
+**画面**　按目标 BP 的实际装配状态渲染。正面朝向镜头，主体完整居中，标识清晰。用柔光表现材质和轮廓，透明材质保留反射、折射和透光效果。
+
+**导出**　与定稿渲染图保持相同的模型、材质、灯光、机位和构图，仅隐藏背景与地面。导出 **512 × 512 像素**的透明 PNG，保留 Alpha 通道。不得带有灰底、棋盘格、底板或编辑器界面。
+
+### 2. JSON 标注信息文件
+
+顶层键为蓝图名，`Path` 填实际蓝图对象路径。批量汇总时，每个蓝图对应一个顶层键。资产信息与交互验收记录分开保存。
+
+以下以 `BP_Chair_01` 为例。
+
+```json
+{
+  "BP_Chair_01": {
+    "Path": "/Game/TongWorld/Blueprints/Object/BP_Chair_01.BP_Chair_01",
+    "Type": "chair",
+    "Owl": "chair",
+    "Color": "Unknow",
+    "Shape": "Unknow",
+    "FoodCategory": "None",
+    "HungryValue": "0.0",
+    "ThirstyValue": "0.0",
+    "SleepyValue": "0.0",
+    "BoredomValue": "0.0",
+    "AssetValue": "0.0"
+  }
+}
+```
+
+11 个字段的值均为字符串。`Type` 和 `Owl` 按各自的业务定义填写。颜色、形状未知时填 `"Unknow"`，无食品分类时填 `"None"`，数值为零时填 `"0.0"`。
+
+## （五）规范与注意事项
 
 ### 1. 命名规范
 
@@ -67,10 +105,12 @@ TongSim 定义的抽象 Actor 类别，即 `BaseObject`。所有资产蓝图都�
 ### 3. 检查清单
 
 - [ ] 蓝图与模型的资产名、编号一致，前缀分别为 `BP_` 和 `SM_`。
-- [ ] 父类为 `BaseObject`
+- [ ] 蓝图直接或间接继承 `BaseObject`
 - [ ] `BaseComponents` 组件非空且已挂载 mesh
 - [ ] 资产保存在对应内容目录
 - [ ] 场景中拖入验证通过
+- [ ] 缩略图文件名与 BP 名称一致，PNG 为 512 × 512 像素，主体完整、背景透明，无底板和界面元素
+- [ ] 同名 JSON 的顶层键、对象路径与蓝图一致，11 个字段齐全，值均为字符串
 
 ## 参考文档
 

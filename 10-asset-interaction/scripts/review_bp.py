@@ -48,9 +48,17 @@ def build(task, item, package):
         notes.append("按需求生成配置草案，尚未读取目标蓝图。")
     elif item.get("abstract"):
         notes.append("该资产为抽象类，需核对实际运行子类。")
-    native = item.get("native_parent", "")
-    if native and native != "/Script/GrpcComponents.BaseObject":
-        notes.append(f"原生父类为 {native}，需复核 BaseObject 继承链。")
+    # Only the actual UE class test can establish an indirect inheritance chain.
+    derives = item.get("derives_base_object") if item.get("source_type") == "probe" else None
+    if derives is False:
+        notes.append("未继承 BaseObject，不能作为新增可交互资产交付。")
+    elif derives is True:
+        notes.append("UE 已确认继承 BaseObject。")
+    else:
+        notes.append("需用 UE 回读确认目标蓝图直接或间接继承 BaseObject。")
+    if scope != "reference":
+        name = item.get("name") or package.rsplit("/", 1)[-1]
+        notes.append(f"交互交付需核对透明渲染图 {name}.png 与资产信息 {name}.json。")
     if item.get("source_type") == "single":
         notes.append("仅检查单个文件，未解析父蓝图、网格和外部依赖。")
     if not actions and not task:
@@ -65,13 +73,14 @@ def build(task, item, package):
         notes.append(f"{len(meshes)} 个直接引用网格的登记三角面合计 {total:,}{suffix}。不含重复实例。")
     exists = bool(item)
     record = record_for(task, package, scope, actions)
-    if not exists or item.get("abstract"):
+    if not exists or item.get("abstract") or derives is False:
         record["scope"] = "unresolved"
     if not task:
         record["task_id"] = item["name"]
     title = task.get("asset", {}).get("display_name") or item.get("name", package)
     return {"title": title, "scope": scope, "thumb": item.get("thumb", ""),
             "target": target, "blueprint": package, "exists": exists,
+            "derives_base_object": derives,
             "parent": item.get("parent", ""), "components": item.get("components", []),
             "refs": item.get("refs", []), "findings": notes, "items": rows + engineering(item),
             "record": record, "meshes": meshes, "templates": item.get("templates", []),

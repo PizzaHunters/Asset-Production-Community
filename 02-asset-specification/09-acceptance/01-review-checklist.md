@@ -15,7 +15,8 @@
 
 | 交付内容 | 验证动作 | 详细配置 |
 | --- | --- | --- |
-| 交互资产 | 拖入关卡，验证组件、初始状态、开合行程和取放 | [静态网格体转蓝图配置说明](../02-interaction/01-mesh-to-blueprint.md) · [铰链类可交互资产配置](../02-interaction/02-hinges-and-drawers.md) · [容器类可交互资产配置](../02-interaction/03-containers.md) |
+| 交互资产 | 核对新增蓝图是否直接或间接继承 `BaseObject`。拖入关卡，验证组件、初始状态、开合行程和取放 | [静态网格体转蓝图配置说明](../02-interaction/01-mesh-to-blueprint.md) · [铰链类可交互资产配置](../02-interaction/02-hinges-and-drawers.md) · [容器类可交互资产配置](../02-interaction/03-containers.md) |
+| 交互资产交付文件 | 逐个核对 PNG 缩略图和 JSON 标注信息文件，去掉扩展名后必须与 BP 资产名完全一致。缩略图为 512 × 512 像素，与定稿渲染图的材质、光照、机位和构图一致，主体完整、背景透明。JSON 顶层键和对象路径与蓝图一致，11 个字段均为字符串 | [交互资产交付](../02-interaction/01-mesh-to-blueprint.md) |
 | 场景 | 复查门口、坡道、区域边界和场景标识 | [导航配置](../03-miscellaneous/01-navigation.md) · [建筑与房间盒子配置](../03-miscellaneous/03-room-and-zone-boxes.md) · [场景问题排查](../07-troubleshooting/01-scene-troubleshooting.md) |
 | 农场 | 核对生长阶段、生成点、采收与再次挂果 | [果树与作物配置](../03-miscellaneous/02-crops.md) |
 | 生物特效 | 复查种类、数量、范围和样条线路径 | [昆虫特效配置](../04-effects/01-insects.md) · [鸟群特效配置](../04-effects/02-birds.md) |

@@ -73,7 +73,7 @@ cd Asset-Production-Community
 | --- | --- |
 | Codex 调用本地工具 | 在仓库根目录使用 Python 3.10 或更高版本，并确保能够读取本次送检文件。浏览静态报告无需安装 UE 或 Blender |
 | 网格、UV、贴图实测与修复 | Blender，需有 FBX 导入器、NumPy 和 OpenImageIO。已在 Blender 5.2.2 验证，可用 `BLENDER_EXE` 指定路径 |
-| 生产任务调度 | `uv run --script` 自动准备依赖，或自行安装 `jsonschema>=4.22,<5` 后用 Python 运行 |
+| 生产任务调度 | `uv run --script` 自动准备依赖，或自行安装 `jsonschema>=4.22,<5`。交互资产交付另需 `Pillow>=11.3` |
 | 资产检索、蓝图静态检查 | 可读本地工程、独立蓝图文件或约定格式的 JSON 清单，按所用工具选择数据源 |
 | 写入 UE、核对工程效果 | 需另备 TongSIM 工程、对应 UE 环境及母材质。仓库不含引擎、工程资产或完整工程索引 |
 
@@ -130,13 +130,13 @@ flowchart TD
 
 [任务单](01-asset-production/task.schema.json)规定交付要求，[制作计划](16-asset-workspace/TongWater_001/source/plan.json)拆分做法，[回执](16-asset-workspace/TongWater_001/source/plan.result.json)记录本轮产物。调度器核对任务号、阶段、修订号与文件后接收回执。返修生成新版本，历史记录留作追溯。
 
-仓库附带的水瓶任务停在规划阶段。也可以对照[静态椅子模板](01-asset-production/assets/task.json)和[洗衣机设计](03-asset-planning/examples/WashingMachine_001/design.json)，了解纯文件交付与可交互资产的区别。
+[矿泉水示例工作区](16-asset-workspace/TongWater_001/README.md)附两件 FBX、Blender 源文件、四张贴图、[透明缩略图](16-asset-workspace/TongWater_001/preview/r0/BP_TW_TongWater.png)、[JSON 标注](16-asset-workspace/TongWater_001/output/r0/BP_TW_TongWater.json)与检查记录。任务单保留在规划阶段，方便演练。也可以对照[静态椅子模板](01-asset-production/assets/task.json)和[洗衣机设计](03-asset-planning/examples/WashingMachine_001/design.json)，了解纯文件交付与可交互资产的区别。
 
 ## 质检与修复
 
 **面数合格，为什么报告仍显示未通过？** [样例报告](07-asset-validation/examples/TongWater_550.json)中，瓶身 2,554 面，瓶盖 432 面，合计 2,986 面。问题来自基础色文件 `T_TongWater_550_BC.png`。确认用途后，应按规范改为 `T_TongWater_550_D.png`，再复检副本。
 
-![水瓶文件质检，显示三角面合计及基础色命名错误](docs/images/file-review.png)
+![旧版水瓶文件质检，显示三角面合计及基础色命名错误](docs/images/file-review.png)
 
 该报告来自一次独立送检，展示的是文件检查结果。仓库未附送检原件，示例可看修复预览。要生成副本，请选择自己的交付包。
 
@@ -195,6 +195,10 @@ Codex 可按[修复说明](08-asset-repair/使用说明.md)调用脚本，整理
 
 当前导入配置面向 TongSIM，使用[母材质路径表](09-asset-ue-import/profiles/TongSIM.json)及对应工程目录。其他项目可先试用独立质检和清单预览。实际导入前需适配工程定位、路径约束、材质参数与类名。
 
+### 可交互资产交付
+
+新增可交互蓝图必须继承 `BaseObject`。每个 BP 交付一张 **512 × 512 透明背景 PNG 渲染缩略图** 和一个同名 **JSON 标注信息文件**。脚本按实际蓝图生成名称和对象路径，提交时校验继承关系、图像尺寸、透明度和标注字段。见[工作区交付清单](16-asset-workspace/README.md#可交互资产交付内容)与[导出说明](10-asset-interaction/使用说明.md)。
+
 ### 蓝图验收要验证动作
 
 [蓝图检查](10-asset-interaction/使用说明.md)读取已有 BP 的父类、组件和引用，生成可填写的验收单。单个工程外文件只能提供包内信息。在工程中可进一步读取组件模板、层级和约束，最终由测试人在目标版本中实测。
@@ -251,7 +255,7 @@ python -B -X utf8 07-asset-validation/scripts/validate.py "D:\交付\椅子" --m
 | [07-asset-validation](07-asset-validation/) | [自动质检](07-asset-validation/使用说明.md) | 独立送检、按单检查和工程验收记录 |
 | [08-asset-repair](08-asset-repair/) | [资产修复](08-asset-repair/使用说明.md) | 生成修复副本并对照复检结果 |
 | [09-asset-ue-import](09-asset-ue-import/) | [UE 导入](09-asset-ue-import/使用说明.md) | 预检、导入、材质绑定与回读 |
-| [10-asset-interaction](10-asset-interaction/) | [交互验收](10-asset-interaction/使用说明.md) | 蓝图静态分析与实测记录 |
+| [10-asset-interaction](10-asset-interaction/) | [交互验收](10-asset-interaction/使用说明.md) | 蓝图检查、透明缩略图、JSON 标注文件与实测记录 |
 | [11-asset-annotation](11-asset-annotation/) | 语义标注 | 预留类别、属性与用途标注流程 |
 | [12-asset-publish](12-asset-publish/) | 资产入库 | 预留资产管理平台接入 |
 | [13-asset-knowledge](13-asset-knowledge/) | [知识库](13-asset-knowledge/README.md) | 存放复验案例与解决办法 |

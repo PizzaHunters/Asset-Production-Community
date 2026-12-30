@@ -37,6 +37,10 @@ class Planning(unittest.TestCase):
         self.assertEqual(plan["strategy"], "pending_search")
         self.assertEqual(len(plan["delivery"]["models"]), 3)
         self.assertIn("interaction.LoadClothes", plan["quality"]["ue_checks"])
+        bp = plan["delivery"]["target"]["ue"]["blueprint"].rsplit("/", 1)[-1]
+        info = plan["delivery"]["interaction"]
+        self.assertEqual(info["thumbnail"], {"file": bp + ".png", "width": 512, "height": 512, "transparent": True})
+        self.assertEqual(info["annotation"], bp + ".json")
         self.assertNotIn("publish", [s["stage"] for s in plan["steps"]])
         self.assertIn("02-interaction/03-containers.md", plan["standards"])
 

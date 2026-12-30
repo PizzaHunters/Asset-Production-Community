@@ -1,0 +1,201 @@
+{
+  "blueprint": "/Game/TongWorld/Blueprints/Object/BP_TW_TongWater",
+  "parent": "/Script/GrpcComponents.BaseObject",
+  "derives_base_object": true,
+  "components": [
+    {
+      "name": "BaseComponent",
+      "object_name": "Static Mesh Component",
+      "cls": "TWReplicatedItemMeshComponent",
+      "parent": "",
+      "mesh": "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Body",
+      "root": true,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "SM_TongWater_Cap",
+      "object_name": "SM_TongWater_Cap_GEN_VARIABLE",
+      "cls": "StaticMeshComponent",
+      "parent": "BaseComponent",
+      "mesh": "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Cap",
+      "root": false,
+      "native": false,
+      "inherited": false,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrabHandleComponent",
+      "object_name": "GrabHandleComponent",
+      "cls": "GrabHandleComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": [
+        "grab"
+      ]
+    },
+    {
+      "name": "GrpcPoseComponent",
+      "object_name": "Grpc Pose Component",
+      "cls": "GrpcPoseComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrpcScaleComponent",
+      "object_name": "Grpc Scale Component",
+      "cls": "GrpcScaleComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrpcCollisionShapeComponent",
+      "object_name": "Grpc Collision Shape Component",
+      "cls": "GrpcCollisionShapeComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrpcDirtsComponent",
+      "object_name": "Grpc Dirts Component",
+      "cls": "GrpcDirtsComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrpcSegmentationComponent",
+      "object_name": "Grpc Segmentation Component",
+      "cls": "GrpcSegmentationComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "GrpcEffectComponent",
+      "object_name": "Grpc Effect Component",
+      "cls": "GrpcEffectComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "NavModifier",
+      "object_name": "Nav Modifier",
+      "cls": "NavModifierComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "ObjectStateComponent",
+      "object_name": "ObjectStateComponent",
+      "cls": "GrpcObjectStateComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": [
+        "objectstate"
+      ]
+    },
+    {
+      "name": "ObjectAudioComponent",
+      "object_name": "ObjectAudioComponent",
+      "cls": "ObjectAudioComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "AttributeComponent",
+      "object_name": "AttributeComponent",
+      "cls": "GrpcAttributeComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "FoodEnergyComponent",
+      "object_name": "Food Energy Component",
+      "cls": "GrpcFoodEnergyComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "TSOutlineComponent",
+      "object_name": "Outline Component",
+      "cls": "TSOutlineComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    },
+    {
+      "name": "TWPG2ClientEndpoint",
+      "object_name": "TWPG2ClientEndpoint",
+      "cls": "TWPG2ClientEndpointComponent",
+      "parent": "",
+      "mesh": "",
+      "root": false,
+      "native": true,
+      "inherited": true,
+      "interaction_candidates": []
+    }
+  ],
+  "refs": [
+    "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Body",
+    "/Game/TongWorld/Prefab/Food_Drinks/SM_TongWater_Cap",
+    "/Script/GrpcComponents",
+    "/Script/NavigationSystem"
+  ],
+  "missing_refs": [],
+  "interaction_candidates": [
+    "GrabHandleComponent",
+    "ObjectStateComponent"
+  ],
+  "findings": [],
+  "behavior_verified": false,
+  "scope": "仅检查组件模板和直接包依赖。交互候选依据名称和类型筛选，未运行仿真。"
+}

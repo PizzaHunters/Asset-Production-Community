@@ -22,6 +22,15 @@
           "properties":{"file":{"type":"string","pattern":"^SM_[A-Za-z0-9_]+\\.fbx$"},"pivot":{"$ref":"#/$defs/text"}}
         }},
         "textures":{"$ref":"#/$defs/notes"},
+        "interaction":{
+          "type":"object","additionalProperties":false,"required":["base_class","thumbnail","annotation"],
+          "properties":{
+            "base_class":{"const":"/Script/GrpcComponents.BaseObject"},
+            "thumbnail":{"type":"object","additionalProperties":false,"required":["file","width","height","transparent"],
+              "properties":{"file":{"$ref":"#/$defs/text"},"width":{"const":512},"height":{"const":512},"transparent":{"const":true}}},
+            "annotation":{"$ref":"#/$defs/text"}
+          }
+        },
         "target":{"type":"object","required":["ue","annotation","publish"]}
       }
     },

@@ -42,7 +42,7 @@
 | `texture` | asset-texturing | `textures/` 下按清单交付贴图。清单为空或完整复用时跳过 |
 | `file_check` | asset-validation | 按[文件质检说明](../../07-asset-validation/使用说明.md)实测有效交付物，回执只引用 `validation/r<revision>/file_check.json` |
 | `ue_import` | asset-ue-import | UE 任务导入网格、绑定实例和碰撞，交付工程资产路径和配置记录 |
-| `interaction` | asset-interaction | 有交互需求时配置蓝图及组件，记录可重现的测试动作 |
+| `interaction` | asset-interaction | 核对 `BaseObject` 继承，提交 512 × 512 透明 PNG 缩略图、同名 JSON 标注信息文件和 UE 回读记录，保留可复现的测试动作 |
 | `annotate` | asset-annotation | 可选。交付类别、属性、用途和语义标注文件 |
 | `ue_check` | asset-validation | UE 任务验证比例、材质、碰撞、依赖和每个交互动作，提交工程报告 |
 | `repair` | asset-repair | 仅在质检失败且可自动修复时插入。提交修复报告后返回原质检 |
@@ -51,6 +51,8 @@
 | `done` | 总调度 | 本次约定范围已结束。未要求发布的任务在最终验收通过后直接结束 |
 
 每次只派发当前步骤。`next.route` 展示正常顺序，检索完成前暂按新建显示。`next.active_outputs` 列出当前可用文件，旧回执仅供追溯。每轮交付使用新路径，如 `models/r3/SM_TongWater_Cap.fbx`，保持资源文件名不变。
+
+交互任务按 `next.interaction_delivery.outputs` 准备文件。提交 `interaction` 的 `done` 回执时，调度器核对 `components.json` 的目标蓝图及继承结果、PNG 的实际尺寸和透明度、JSON 的名称、对象路径和 11 个字段。详见[工作区交付清单](../../16-asset-workspace/README.md#可交互资产交付内容)。即使跳过可选的 `annotate` 阶段，也要交付这两份文件。
 
 ## 四、模块怎样交接
 
@@ -131,7 +133,7 @@ uv run --script $cli resume $task --restart-from model --revision $rev --actor $
 运行[调度测试](../tests/test_dispatch.py)时只创建临时任务。
 
 ```powershell
-uv run --with "jsonschema>=4.22,<5" python -m unittest discover -s 01-asset-production/tests
+uv run --with "jsonschema>=4.22,<5" --with "Pillow>=11.3" python -m unittest discover -s 01-asset-production/tests
 ```
 
 ## 六、UE 工程实测记录

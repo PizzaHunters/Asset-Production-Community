@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["jsonschema>=4.22,<5"]
+# dependencies = ["jsonschema>=4.22,<5", "Pillow>=11.3"]
 # ///
 """Local single-writer task ledger. Explicit repair writes a new file set. No UE or publishing."""
 import argparse
@@ -26,6 +26,9 @@ from render_audit import html as render_report
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "08-asset-repair" / "scripts"))
 import repair_pipeline
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "10-asset-interaction" / "scripts"))
+import bp_delivery
 
 WORKSPACE = Path(__file__).resolve().parents[2] / "16-asset-workspace"
 
@@ -128,6 +131,20 @@ def init(template, workspace):
     return {"task": str(directory / "task.json"), "name_check": proposed, **flow.describe()}
 
 
+def check_interaction(root, flow, files):
+    """Validate fresh submissions only. Historical receipts remain replayable."""
+    png, metadata, probe = flow.interaction_paths()
+    for path in (png, metadata, probe):
+        names = [p for p in files if Path(p).name.casefold() == Path(path).name.casefold()]
+        require(names == [path], f"交互交付需包含当前修订的唯一文件 {path}")
+    package = flow.target["ue"]["blueprint"]
+    name = package.rsplit("/", 1)[-1]
+    data = load(root / metadata, digest=files[metadata])
+    require(isinstance(data, dict) and list(data) == [name], f"单件交付的 JSON 顶层应只有 {name}")
+    bp_delivery.verify_delivery(package, load(root / probe, digest=files[probe]), root / png, data)
+    require(sha256(root, png) == files[png], "渲染图在检查期间发生变化")
+
+
 def update(path, receipt, human=False):
     validate(RESULT, receipt)
     require((receipt["module"] == "human") == human, "人工决定请使用 review 或 resume")
@@ -144,6 +161,8 @@ def update(path, receipt, human=False):
             check_new_names(task)
         for name in files:
             files[name] = sha256(path.parent, name)
+        if receipt["stage"] == "interaction" and receipt["outcome"] == "done":
+            check_interaction(path.parent, Flow(task), files)
         if receipt["stage"] == "file_check" and receipt["outcome"] in ("done", "failed"):
             expected_hash = next(iter(files.values()))
             pipeline_audit.verify(path.parent, Flow(task), receipt, lambda p: load(p, digest=expected_hash))

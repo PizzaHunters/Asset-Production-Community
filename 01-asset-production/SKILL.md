@@ -27,7 +27,7 @@ description: 调度 TongSIM / TongWorld 三维资产生产。用于把制作需�
 
 ## 3. 质检与交付
 
-- 需要交互时，按[蓝图交互配置与核对](../10-asset-interaction/SKILL.md)逐项安排动作。进入 `ue_check` 后，以当前修订的目标蓝图实测记录生成回执。参考蓝图和配置草案只能用于选型。
+- 需要交互时，按[蓝图交互配置与核对](../10-asset-interaction/SKILL.md)逐项安排动作。提交 `interaction` 之前，按[工作区交付清单](../16-asset-workspace/README.md)核对 `BaseObject` 继承、512 × 512 透明 PNG 缩略图和同名 JSON 标注信息文件。进入 `ue_check` 后，以当前修订的目标蓝图实测记录生成回执。参考蓝图和配置草案只能用于选型。
 - UE 导入仅针对 TongSIM（`TongTestUE5.uproject`）。按[五种母材质与槽位绑定](../09-asset-ue-import/SKILL.md)核对方案，再执行导入。已有工程仅提供候选，不能代替当前规范和任务要求。
 - 文件质检使用[自动质检模块](../07-asset-validation/使用说明.md)。外部交付包可单独验收，生产任务在 `file_check` 执行 `inspect --write`，从实测结果生成回执。工程质检逐项复查材质、碰撞和交互。自动返修限单纯的孤立顶点错误。按[文件修复](../08-asset-repair/SKILL.md)执行，修复后重跑原检查。
 - `waiting_review` 时呈现效果图或最终成果、相关报告与未决问题。只有收到明确的人工决定才记录 `review`。退回后按意见选择最早受影响的步骤，用 `resume` 重新派工。

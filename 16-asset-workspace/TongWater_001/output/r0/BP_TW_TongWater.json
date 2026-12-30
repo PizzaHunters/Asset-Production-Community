@@ -1,0 +1,15 @@
+{
+    "BP_TW_TongWater": {
+        "Path": "/Game/TongWorld/Blueprints/Object/BP_TW_TongWater.BP_TW_TongWater",
+        "Type": "drinkingWater",
+        "Owl": "drinkingWater",
+        "Color": "Unknow",
+        "Shape": "Unknow",
+        "FoodCategory": "None",
+        "HungryValue": "0.0",
+        "ThirstyValue": "0.0",
+        "SleepyValue": "0.0",
+        "BoredomValue": "0.0",
+        "AssetValue": "0.0"
+    }
+}
