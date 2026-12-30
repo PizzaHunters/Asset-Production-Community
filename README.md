@@ -6,9 +6,9 @@
 >
 > 帮我检查 `D:\交付\椅子`。整件不超过 3,000 个三角面，检查网格、UV 和完整 PBR 贴图。保留原文件，给我一份能直接发给制作人的问题报告。
 
-Codex 可以直接调用[独立质检工具](asset-validation/SKILL.md)，返回实测面数、问题文件、修改建议和报告路径。这类单次检查无需建任务单，也不用先打开桌面程序。
+Codex 可以直接调用[独立质检工具](07-asset-validation/SKILL.md)，返回实测面数、问题文件、修改建议和报告路径。这类单次检查无需建任务单，也不用先打开桌面程序。
 
-[平台架构](#平台架构) · [用 Codex 开始](#用-codex-开始) · [生产与验收](#生产流程) · [质检与修复](#质检与修复) · [UE 与交互验收](#ue-与交互验收) · [手动操作](#手动操作) · [模块索引](#模块索引) · [制作规范](asset-specification/README.md) · [代码许可（MIT）](#开源许可)
+[平台架构](#平台架构) · [用 Codex 开始](#用-codex-开始) · [生产与验收](#生产流程) · [质检与修复](#质检与修复) · [UE 与交互验收](#ue-与交互验收) · [手动操作](#手动操作) · [模块索引](#模块索引) · [制作规范](02-asset-specification/README.md) · [代码许可（MIT）](#开源许可)
 
 ## 平台架构
 
@@ -47,7 +47,7 @@ cd Asset-Production-Community
 
 **第一次可以用随仓库提供的水瓶示例。** 将下面这段话直接发给 Codex，无需 UE 工程或模型原件。
 
-> 先读 `asset-production/SKILL.md`。查看 `asset-workspace/TongWater_001/task.json`，按 `asset-planning/examples/TongWater_001.design.json` 预览制作计划。告诉我瓶身和瓶盖怎么拆、面数怎么算、贴图交哪些、进 UE 后要测哪些动作。只预览，不写入任务。
+> 先读 `01-asset-production/SKILL.md`。查看 `16-asset-workspace/TongWater_001/task.json`，按 `03-asset-planning/examples/TongWater_001.design.json` 预览制作计划。告诉我瓶身和瓶盖怎么拆、面数怎么算、贴图交哪些、进 UE 后要测哪些动作。只预览，不写入任务。
 
 预期会看到两个独立网格、整瓶 3,000 三角面的预算、基础色 / 法线 / ORM / Mask 四张贴图，以及抓取、取盖装回和液位变化三项待测动作。此时任务仍在规划阶段。
 
@@ -55,13 +55,13 @@ cd Asset-Production-Community
 
 | 直接告诉 Codex | Codex 按什么流程做 | 返回结果 |
 | --- | --- | --- |
-| 给我拆一份可开盖水瓶的制作需求 | [总调度](asset-production/SKILL.md)和[规划](asset-planning/SKILL.md)按动作拆分部件，确定预算、材质和交付目标 | 任务单、制作计划、验收项 |
+| 给我拆一份可开盖水瓶的制作需求 | [总调度](01-asset-production/SKILL.md)和[规划](03-asset-planning/SKILL.md)按动作拆分部件，确定预算、材质和交付目标 | 任务单、制作计划、验收项 |
 | 继续上次的任务，先看卡在哪里 | 读取已有任务和最近回执，核对当前阶段与有效交付物 | 已完成内容、阻塞原因、下一步 |
-| 先查有没有能开合、能取放物品的蓝图 | [检索](asset-search/SKILL.md)本机索引，核对父类、组件和引用网格 | 复用或改造候选、资源路径、待测动作 |
+| 先查有没有能开合、能取放物品的蓝图 | [检索](04-asset-search/SKILL.md)本机索引，核对父类、组件和引用网格 | 复用或改造候选、资源路径、待测动作 |
 | 查一下这批新 BP、SM 有没有重名 | 按任务清单核对同批名称、工程或离线索引 | 冲突路径、检查范围、待复核项 |
-| 检查这批 FBX，再把确认过的问题修到副本里 | [质检](asset-validation/SKILL.md)后预览可修复项，按确认范围[修复](asset-repair/SKILL.md)并复检 | HTML / JSON 报告、交付副本、变更记录 |
-| 先检查 UE 材质绑定方案，不写工程 | [导入模块](asset-ue-import/SKILL.md)核对清单、母材质和参数 | 绑定方案、未绑定贴图和配置问题 |
-| 帮我整理这个 BP 的验收动作 | [交互模块](asset-interaction/SKILL.md)读取蓝图配置并对照任务 | 动作清单、预期结果、可填写的验收单 |
+| 检查这批 FBX，再把确认过的问题修到副本里 | [质检](07-asset-validation/SKILL.md)后预览可修复项，按确认范围[修复](08-asset-repair/SKILL.md)并复检 | HTML / JSON 报告、交付副本、变更记录 |
+| 先检查 UE 材质绑定方案，不写工程 | [导入模块](09-asset-ue-import/SKILL.md)核对清单、母材质和参数 | 绑定方案、未绑定贴图和配置问题 |
+| 帮我整理这个 BP 的验收动作 | [交互模块](10-asset-interaction/SKILL.md)读取蓝图配置并对照任务 | 动作清单、预期结果、可填写的验收单 |
 
 **Codex 负责组织和执行，脚本负责实测。** 项目规范给出判断标准，`SKILL.md` 说明何时调用哪个工具。多阶段任务用 `task.json` 保存进度，调度器在核对回执后更新状态。缺少工程、原件或工具时，Codex 应列出尚未完成的检查。
 
@@ -83,7 +83,7 @@ cd Asset-Production-Community
 
 ![三维资产生产与验收流程图。从需求、任务单和制作方案，到文件质检与返修、UE 配置与工程复检、人工验收和入库。](docs/images/asset-production-flow.png)
 
-[查看流程原图](docs/images/asset-production-flow.png) · [查看任务调度规则](asset-production/references/dispatch.md)
+[查看流程原图](docs/images/asset-production-flow.png) · [查看任务调度规则](01-asset-production/references/dispatch.md)
 
 <details>
 <summary>展开查看新建、复用和返修的不同路径</summary>
@@ -119,7 +119,7 @@ flowchart TD
 
 ### 一张任务单怎么用
 
-以 [550 mL 矿泉水瓶](asset-workspace/TongWater_001/task.json) 为例，瓶身和瓶盖是两件网格，装配后按一件资产验收。
+以 [550 mL 矿泉水瓶](16-asset-workspace/TongWater_001/task.json) 为例，瓶身和瓶盖是两件网格，装配后按一件资产验收。
 
 | 制作问题 | 任务中如何约定 | 验收时看什么 |
 | --- | --- | --- |
@@ -128,13 +128,13 @@ flowchart TD
 | 贴图如何交付 | 基础色、法线、ORM，另交分区 Mask | ORM 的 R/G/B 分别存 AO、粗糙度和金属度。独立遮罩用于区分部位 |
 | 什么算交互通过 | 抓取、取盖与装回、倾倒时液位变化 | 在目标 BP 上执行动作，记录构建版本、预期和实际现象 |
 
-[任务单](asset-production/task.schema.json)规定交付要求，[制作计划](asset-workspace/TongWater_001/source/plan.json)拆分做法，[回执](asset-workspace/TongWater_001/source/plan.result.json)记录本轮产物。调度器核对任务号、阶段、修订号与文件后接收回执。返修生成新版本，历史记录留作追溯。
+[任务单](01-asset-production/task.schema.json)规定交付要求，[制作计划](16-asset-workspace/TongWater_001/source/plan.json)拆分做法，[回执](16-asset-workspace/TongWater_001/source/plan.result.json)记录本轮产物。调度器核对任务号、阶段、修订号与文件后接收回执。返修生成新版本，历史记录留作追溯。
 
-仓库附带的水瓶任务停在规划阶段。也可以对照[静态椅子模板](asset-production/assets/task.json)和[洗衣机设计](asset-planning/examples/WashingMachine_001/design.json)，了解纯文件交付与可交互资产的区别。
+仓库附带的水瓶任务停在规划阶段。也可以对照[静态椅子模板](01-asset-production/assets/task.json)和[洗衣机设计](03-asset-planning/examples/WashingMachine_001/design.json)，了解纯文件交付与可交互资产的区别。
 
 ## 质检与修复
 
-**面数合格，为什么报告仍显示未通过？** [样例报告](asset-validation/examples/TongWater_550.json)中，瓶身 2,554 面，瓶盖 432 面，合计 2,986 面。问题来自基础色文件 `T_TongWater_550_BC.png`。确认用途后，应按规范改为 `T_TongWater_550_D.png`，再复检副本。
+**面数合格，为什么报告仍显示未通过？** [样例报告](07-asset-validation/examples/TongWater_550.json)中，瓶身 2,554 面，瓶盖 432 面，合计 2,986 面。问题来自基础色文件 `T_TongWater_550_BC.png`。确认用途后，应按规范改为 `T_TongWater_550_D.png`，再复检副本。
 
 ![水瓶文件质检，显示三角面合计及基础色命名错误](docs/images/file-review.png)
 
@@ -157,7 +157,7 @@ flowchart LR
     F --> G["对比报告与变更记录"]
 ```
 
-Codex 可按[修复说明](asset-repair/使用说明.md)调用脚本，整理文件名和目录，清理符合条件的孤立点，把灰度基础色 PNG 扩展为 RGB，或将同规格的 AO、粗糙度、金属度合成 ORM。原件保留。任务调度中的自动返修仅处理单纯的孤立点错误，并受返修次数限制。
+Codex 可按[修复说明](08-asset-repair/使用说明.md)调用脚本，整理文件名和目录，清理符合条件的孤立点，把灰度基础色 PNG 扩展为 RGB，或将同规格的 AO、粗糙度、金属度合成 ORM。原件保留。任务调度中的自动返修仅处理单纯的孤立点错误，并受返修次数限制。
 
 成功生成副本后，`delivery/` 存参检文件，`report.html` 和 `report.json` 存复检结果，`repair.json` 记录变更。**是否可交付以复检和人工验收为准。**
 
@@ -179,11 +179,11 @@ Codex 可按[修复说明](asset-repair/使用说明.md)调用脚本，整理文
 
 ### 先检索已有蓝图
 
-[资产检索](asset-search/references/search.md)支持从 `.uproject`、Content 目录或 JSON 清单建立本地索引，生成可离线打开的检索页。查洗衣机可同时筛选「开合」和「容器取放」，再看父类、组件模板、引用网格和动作线索。索引需主动更新，已有工程只作参考。
+[资产检索](04-asset-search/references/search.md)支持从 `.uproject`、Content 目录或 JSON 清单建立本地索引，生成可离线打开的检索页。查洗衣机可同时筛选「开合」和「容器取放」，再看父类、组件模板、引用网格和动作线索。索引需主动更新，已有工程只作参考。
 
 ### 按材质槽导入
 
-[UE 导入工具](asset-ue-import/使用说明.md)按清单匹配材质槽，导入静态网格、贴图并创建或复用材质实例。依次执行 `preflight` 预检、`apply` 新建、`verify` 回读。导入前通过 UE 资产注册表再次核对名称，遇到冲突停止。
+[UE 导入工具](09-asset-ue-import/使用说明.md)按清单匹配材质槽，导入静态网格、贴图并创建或复用材质实例。依次执行 `preflight` 预检、`apply` 新建、`verify` 回读。导入前通过 UE 资产注册表再次核对名称，遇到冲突停止。
 
 | 母材质 | 典型用途 | 配置重点 |
 | --- | --- | --- |
@@ -193,11 +193,11 @@ Codex 可按[修复说明](asset-repair/使用说明.md)调用脚本，整理文
 | `M_Decal` | 标识、污渍 | 配合贴花组件使用 |
 | `M_Glass` | 透明瓶身、玻璃 | 单独的粗糙度贴图、颜色和透明度参数 |
 
-当前导入配置面向 TongSIM，使用[母材质路径表](asset-ue-import/profiles/TongSIM.json)及对应工程目录。其他项目可先试用独立质检和清单预览。实际导入前需适配工程定位、路径约束、材质参数与类名。
+当前导入配置面向 TongSIM，使用[母材质路径表](09-asset-ue-import/profiles/TongSIM.json)及对应工程目录。其他项目可先试用独立质检和清单预览。实际导入前需适配工程定位、路径约束、材质参数与类名。
 
 ### 蓝图验收要验证动作
 
-[蓝图检查](asset-interaction/使用说明.md)读取已有 BP 的父类、组件和引用，生成可填写的验收单。单个工程外文件只能提供包内信息。在工程中可进一步读取组件模板、层级和约束，最终由测试人在目标版本中实测。
+[蓝图检查](10-asset-interaction/使用说明.md)读取已有 BP 的父类、组件和引用，生成可填写的验收单。单个工程外文件只能提供包内信息。在工程中可进一步读取组件模板、层级和约束，最终由测试人在目标版本中实测。
 
 以瓶盖为例，查到独立瓶盖组件，只能说明存在这项配置。还要实际取下瓶盖，移动瓶身，检查两者能否独立运动，再装回并检查对齐。验收单填写后导出 JSON。参考蓝图的测试结果不能替代目标蓝图验收。
 
@@ -205,15 +205,15 @@ Codex 可按[修复说明](asset-repair/使用说明.md)调用脚本，整理文
 
 需要自己选文件、查看报告或填写验收单时，可使用本地桌面工作台。独立运行无需连接 Codex，也不会推进生产任务。
 
-1. 在 Windows 安装带 Tcl/Tk 的 Python 3.10 或更高版本。双击根目录的 **TongSIM 资产工作台.exe**，也可用 [资产工作台.cmd](资产工作台.cmd) 查看启动信息。保留启动器和 `asset-tools` 在同一目录。
-2. 在「资产质检」选交付目录或单个 FBX，在「交互验收」选蓝图。可按需关联任务单。新资产在「名称查重」里核对，已有资产先[更新本地索引](asset-search/references/search.md#2-更新索引)再检索。
-3. 从「检查记录」打开[水瓶报告示例](asset-validation/examples/TongWater_550.html)或本机报告。按 `Ctrl + K` 可查找工具、任务、报告和规范。实测记录记得在关闭页面前导出。
+1. 在 Windows 安装带 Tcl/Tk 的 Python 3.10 或更高版本。双击根目录的 **TongSIM 资产工作台.exe**，也可用 [资产工作台.cmd](资产工作台.cmd) 查看启动信息。保留启动器和 `15-asset-tools` 在同一目录。
+2. 在「资产质检」选交付目录或单个 FBX，在「交互验收」选蓝图。可按需关联任务单。新资产在「名称查重」里核对，已有资产先[更新本地索引](04-asset-search/references/search.md#2-更新索引)再检索。
+3. 从「检查记录」打开[水瓶报告示例](07-asset-validation/examples/TongWater_550.html)或本机报告。按 `Ctrl + K` 可查找工具、任务、报告和规范。实测记录记得在关闭页面前导出。
 
 ![TongSIM 本地工作台，供手动选择交付文件、查重和查看验收记录](docs/images/workbench.png)
 
 *界面使用演示索引和仓库内的样例报告。*
 
-仅需验收外部交付包时，可单独下载并解压 [资产质检工具包](asset-validation/dist/TongSIM-Asset-Validation.zip)，双击包内的 `资产质检.cmd`。完整的修复和交互入口在工作台中。
+仅需验收外部交付包时，可单独下载并解压 [资产质检工具包](07-asset-validation/dist/TongSIM-Asset-Validation.zip)，双击包内的 `资产质检.cmd`。完整的修复和交互入口在工作台中。
 
 ## 命令行示例
 
@@ -221,35 +221,47 @@ Codex 可按[修复说明](asset-repair/使用说明.md)调用脚本，整理文
 
 ```powershell
 # 查看五类母材质配置下的水瓶绑定方案，无需启动 UE
-python -X utf8 asset-ue-import/scripts/material_plan.py asset-ue-import/examples/TongWater.json
+python -X utf8 09-asset-ue-import/scripts/material_plan.py 09-asset-ue-import/examples/TongWater.json
 
 # 查看任务当前阶段与下一步
-uv run --script asset-production/scripts/dispatch.py next asset-workspace/TongWater_001/task.json
+uv run --script 01-asset-production/scripts/dispatch.py next 16-asset-workspace/TongWater_001/task.json
 
 # 预览部件、贴图和动作的制作安排
-uv run --script asset-production/scripts/dispatch.py plan asset-workspace/TongWater_001/task.json --design asset-planning/examples/TongWater_001.design.json
+uv run --script 01-asset-production/scripts/dispatch.py plan 16-asset-workspace/TongWater_001/task.json --design 03-asset-planning/examples/TongWater_001.design.json
 ```
 
 检查实际交付包时，把下方路径换成本机目录。此例要求完整 PBR 贴图，所有 FBX 合计不超过 3,000 三角面。
 
 ```powershell
-python -B -X utf8 asset-validation/scripts/validate.py "D:\交付\椅子" --max-triangles 3000 --require-pbr
+python -B -X utf8 07-asset-validation/scripts/validate.py "D:\交付\椅子" --max-triangles 3000 --require-pbr
 ```
 
 ## 模块索引
 
-| 入口 | 主要内容 |
-| --- | --- |
-| [工作台与工具库](asset-tools/使用说明.md) | 桌面启动器、检查记录、检索、规范浏览。附 [启动器源码](asset-tools/workbench/launcher/Launcher.cs) 和 [构建脚本](asset-tools/workbench/launcher/build.ps1) |
-| [制作规范](asset-specification/README.md) | 10 类主题，涵盖命名、目录、网格、材质、交互、场景、特效、音频、TA 工具、案例与验收 |
-| [任务调度](asset-production/references/dispatch.md) · [工作区](asset-workspace/README.md) | 任务单、状态、交付回执、修订历史、人工评审 |
-| [需求拆解](asset-planning/references/planning.md) | 按任务和设计说明生成制作计划 |
-| [资产检索](asset-search/references/search.md) | 本地索引、动作线索、可复用候选 |
-| [自动质检](asset-validation/使用说明.md) · [资产修复](asset-repair/使用说明.md) | 独立送检、按单检查、修复副本、复检对照 |
-| [工程导入](asset-ue-import/使用说明.md) · [交互验收](asset-interaction/使用说明.md) | 材质配置、回读检查、蓝图静态分析、实测记录 |
-| [知识库](asset-knowledge/README.md) · [模板库](asset-templates/README.md) | 预留用于积累复验案例、制作模板和解决办法 |
+目录按生产流程编号。任务单、回执和 `SKILL.md` 中的模块标识沿用原名，例如 `asset-planning` 对应 `03-asset-planning/`。
+
+| 目录 | 模块 | 主要内容 |
+| --- | --- | --- |
+| [01-asset-production](01-asset-production/) | [总调度](01-asset-production/references/dispatch.md) | 任务单、状态、交付回执、修订历史与人工评审 |
+| [02-asset-specification](02-asset-specification/) | [资产规范](02-asset-specification/README.md) | 命名、目录、网格、材质、交互、特效、音频和验收等 10 类规范 |
+| [03-asset-planning](03-asset-planning/) | [需求拆解](03-asset-planning/references/planning.md) | 按需求与设计说明生成制作计划 |
+| [04-asset-search](04-asset-search/) | [资产检索](04-asset-search/references/search.md) | 本地索引、动作线索、复用候选 |
+| [05-asset-modeling](05-asset-modeling/) | 模型制作 | 预留建模与 FBX 导出流程 |
+| [06-asset-texturing](06-asset-texturing/) | 贴图制作 | 预留 PBR 贴图制作流程 |
+| [07-asset-validation](07-asset-validation/) | [自动质检](07-asset-validation/使用说明.md) | 独立送检、按单检查和工程验收记录 |
+| [08-asset-repair](08-asset-repair/) | [资产修复](08-asset-repair/使用说明.md) | 生成修复副本并对照复检结果 |
+| [09-asset-ue-import](09-asset-ue-import/) | [UE 导入](09-asset-ue-import/使用说明.md) | 预检、导入、材质绑定与回读 |
+| [10-asset-interaction](10-asset-interaction/) | [交互验收](10-asset-interaction/使用说明.md) | 蓝图静态分析与实测记录 |
+| [11-asset-annotation](11-asset-annotation/) | 语义标注 | 预留类别、属性与用途标注流程 |
+| [12-asset-publish](12-asset-publish/) | 资产入库 | 预留资产管理平台接入 |
+| [13-asset-knowledge](13-asset-knowledge/) | [知识库](13-asset-knowledge/README.md) | 存放复验案例与解决办法 |
+| [14-asset-templates](14-asset-templates/) | [模板库](14-asset-templates/README.md) | 存放可复用的制作模板 |
+| [15-asset-tools](15-asset-tools/) | [工作台与工具库](15-asset-tools/使用说明.md) | 桌面启动器、检查记录、规范浏览，附[启动器源码](15-asset-tools/workbench/launcher/Launcher.cs)和[构建脚本](15-asset-tools/workbench/launcher/build.ps1) |
+| [16-asset-workspace](16-asset-workspace/) | [生产工作区](16-asset-workspace/README.md) | 每件资产的任务、交付物和验收记录 |
 
 **当前边界**　自动建模、自动绘制贴图、自动创建交互 BP、语义标注和资产管理平台入库仍需后续开发或人工完成。
+
+**旧版升级**　拉取更新后，如果旧目录里还留有本地文件，请按上表把索引、验收记录和任务分别合并到 `04-asset-search/local/`、`10-asset-interaction/local/` 和 `16-asset-workspace/`。同名文件先核对版本，保留最新工作记录。
 
 ### 参与改进
 

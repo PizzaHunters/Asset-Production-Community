@@ -5,12 +5,12 @@ where py >nul 2>nul
 if errorlevel 1 goto python
 py -3 -B -I -c "import tkinter,sys; sys.exit(sys.version_info < (3,10))" >nul 2>nul
 if errorlevel 1 goto python
-py -3 -B -I -X utf8 "%~dp0asset-tools\workbench\workbench.py"
+py -3 -B -I -X utf8 "%~dp015-asset-tools\workbench\workbench.py"
 goto finished
 :python
 python -B -I -c "import tkinter,sys; sys.exit(sys.version_info < (3,10))" >nul 2>nul
 if errorlevel 1 goto missing
-python -B -I -X utf8 "%~dp0asset-tools\workbench\workbench.py"
+python -B -I -X utf8 "%~dp015-asset-tools\workbench\workbench.py"
 :finished
 if errorlevel 1 pause
 exit /b

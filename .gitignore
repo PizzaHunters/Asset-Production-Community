@@ -10,11 +10,15 @@ __pycache__/
 .venv/
 .env
 .env.*
-/asset-workspace/*/
-!/asset-workspace/TongWater_001/
-/asset-workspace/TongWater_001/*
-!/asset-workspace/TongWater_001/task.json
-!/asset-workspace/TongWater_001/source/
-/asset-workspace/TongWater_001/source/*
-!/asset-workspace/TongWater_001/source/plan.json
-!/asset-workspace/TongWater_001/source/plan.result.json
+/16-asset-workspace/*/
+!/16-asset-workspace/TongWater_001/
+/16-asset-workspace/TongWater_001/*
+!/16-asset-workspace/TongWater_001/task.json
+!/16-asset-workspace/TongWater_001/source/
+/16-asset-workspace/TongWater_001/source/*
+!/16-asset-workspace/TongWater_001/source/plan.json
+!/16-asset-workspace/TongWater_001/source/plan.result.json
+
+# Keep local files from earlier checkouts out of Git during migration.
+/asset-*/local/
+/asset-workspace/
