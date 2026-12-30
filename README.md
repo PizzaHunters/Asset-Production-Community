@@ -2,18 +2,16 @@
 ![TongSIM 资产生产工作台 · 模型与贴图、交互蓝图、场景配置](docs/images/cover.png)
 
 <p align="center">
-  <a href="#用-codex-开始"><strong>快速开始</strong></a>　·
-  <a href="#质检与修复">质检与修复</a>　·
-  <a href="#生产流程">生产流程</a>　·
-  <a href="#ue-与交互验收">UE 交互</a>　·
-  <a href="#场景搭建">场景搭建</a>　·
-  <a href="#参考手册">参考手册</a>
+  <a href="#用-codex-开始"><strong>快速开始</strong></a> &nbsp;·&nbsp;
+  <a href="#生产流程"><strong>资产生产</strong></a> &nbsp;·&nbsp;
+  <a href="#场景搭建"><strong>场景搭建</strong></a> &nbsp;·&nbsp;
+  <a href="#参考手册"><strong>参考手册</strong></a>
 </p>
 
 **TongSIM 资产生产工作台** 用于 Unreal Engine 仿真项目。把需求或交付文件交给 Codex，它会查阅[项目规范](02-asset-specification/README.md)，调用本地工具，返回制作计划或检查报告。
 
-- **收到一批资产**，直接检查 FBX 和贴图，无需建任务单。
-- **制作新资产**，用 `task.json` 记录部件、预算、交付物和验收进度。
+- **收到一批资产**，直接[检查 FBX 和贴图](#质检与修复)，无需建任务单。
+- **制作新资产**，用 `task.json` 跟踪预算和交付物，按需进行 [UE 导入与交互验收](#ue-与交互验收)。
 - **配置场景**，查阅房间分区、导航、环境音效等配置规范。自动搭建仍在规划中。
 
 ## 用 Codex 开始
