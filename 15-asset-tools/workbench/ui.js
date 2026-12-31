@@ -1,28 +1,74 @@
 "use strict";
 const $=id=>document.getElementById(id);
+// Lum v1.0 glyphs, supplemented by task-specific symbols.
 const icons={
+ close:'M5.5 5.5l13 13M18.5 5.5l-13 13',
+ warning:'M10.7 4a1.5 1.5 0 0 1 2.6 0l8.2 14a1.5 1.5 0 0 1-1.3 2.3H3.8A1.5 1.5 0 0 1 2.5 18ZM12 9v4m0 3v.2',
+ error:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6',
+ success:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+ screen:'M5 4h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM12 17v3M8 20h8',
+ moon:'M20.8 14.2A9 9 0 1 1 9.8 3.2a8 8 0 0 0 11 11Z',
+ sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
  tag:'M3 3h9l9 9-9 9-9-9ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
- home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ home:'M5 3.5h4A1.5 1.5 0 0 1 10.5 5v4A1.5 1.5 0 0 1 9 10.5H5A1.5 1.5 0 0 1 3.5 9V5Q3.5 3.5 5 3.5ZM15 3.5h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5V5q0-1.5 1.5-1.5ZM5 13.5h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5H5q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5ZM15 13.5h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5Z',
  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
  task:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
- box:'M12 2 2.5 7.2v10L12 22l9.5-4.8v-10ZM2.5 7.2 12 12l9.5-4.8M12 12v10M7 4.8l9.5 4.8',
+ box:'m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
- search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 16l5 5',
- refresh:'M20 10a8 8 0 0 0-14-4L3 9M3 4v5h5M4 14a8 8 0 0 0 14 4l3-3M21 20v-5h-5',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+ refresh:'M20.5 10a8.6 8.6 0 0 0-14-4.6L3.5 8M3.5 3v5h5m-5 6a8.6 8.6 0 0 0 14 4.6l3-2.6m0 5v-5h-5',
  scan:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M7.5 12l3.2 3.2 6.1-6.1',
  nodes:'M9 3h6v6H9zM2 15h6v6H2zM16 15h6v6h-6zM12 9v3M5 15v-3h14v3',
- folder:'M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
- play:'M6 4v16l13-8Z',arrow:'M3 12h18m-7-7 7 7-7 7',next:'m9 6 6 6-6 6',
- back:'M21 12H3m7-7-7 7 7 7', info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7v.4'
+ folder:'M3 6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
+ play:'M6 4v16l13-8Z',arrow:'M3 12h18m-7-7 7 7-7 7',next:'m9 5 7 7-7 7',
+ back:'M21 12H3m7-7-7 7 7 7', info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.3'
 };
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
 function icon(k){const n=el('i');n.innerHTML=svg(k);return n}
 document.querySelectorAll('[data-i]').forEach(n=>n.innerHTML=svg(n.dataset.i));
+// Keep the preference local to this tab. The loopback server uses a fresh port on launch.
+const darkMode=window.matchMedia('(prefers-color-scheme: dark)');
+const modes=document.querySelectorAll('[data-mode]');
+let appearance='system';
+try{appearance=sessionStorage.getItem('appearance')||'system'}catch{}
+function applyAppearance(){
+ if(!['light','dark','system'].includes(appearance))appearance='system';
+ document.documentElement.dataset.appearance=appearance==='system'?(darkMode.matches?'dark':'light'):appearance;
+ modes.forEach(button=>button.setAttribute('aria-pressed',button.dataset.mode===appearance))
+}
+modes.forEach(button=>button.onclick=()=>{
+ appearance=button.dataset.mode;
+ try{sessionStorage.setItem('appearance',appearance)}catch{}
+ applyAppearance()
+});
+darkMode.addEventListener('change',applyAppearance);
+applyAppearance();
+
+function connection(online){
+ const status=$('connection');
+ if(status.classList.contains('offline')===!online)return;
+ status.classList.toggle('offline',!online);
+ status.replaceChildren(icon(online?'success':'error'),online?'本机运行':'已断开')
+}
+function selected(button,on){
+ button.classList.toggle('active',on);
+ button.setAttribute('aria-pressed',on)
+}
+function statusLabel(node,state,text){
+ const glyph={pass:'success',review:'warning',pending:'warning',incomplete:'warning',fail:'error',example:'info'}[state];
+ node.className='badge '+state;
+ node.replaceChildren(...(glyph?[icon(glyph),text]:[text]));
+ return node
+}
+function badge(state,text){return statusLabel(el('span'),state,text)}
 function btn(text,cls,fn,k){
  const n=el('button',cls,text);if(k)n.prepend(icon(k));n.onclick=fn;return n
 }
-function put(n,text){n.textContent=text}
+function put(n,text){
+ if(text&&n.getAttribute('role')==='alert')n.replaceChildren(icon('error'),el('span','',text));
+ else n.textContent=text
+}
 const states={pass:'检查通过',fail:'未通过',review:'需复核',pending:'待实测',incomplete:'未完成',example:'示例'};
 const stages={plan:'需求拆解',search:'资产检索',concept:'生成效果图',concept_review:'效果图确认',model:'模型制作',texture:'贴图制作',file_check:'资产质检',ue_import:'UE 导入',interaction:'配置交互',annotate:'语义标注',ue_check:'工程质检',final_review:'人工验收',publish:'入库',repair:'资产修复',done:'完成'};
 const statusNames={ready:'待执行',blocked:'受阻',waiting:'待确认',completed:'已完成',running:'执行中',failed:'失败',waiting_review:'待评审'};
@@ -36,9 +82,9 @@ function toast(text){
 async function api(action,args={}){
  let res;
  try{res=await fetch('api/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-TongSIM':'desktop'},body:JSON.stringify(args)})}
- catch{put($('connection'),'已断开');throw Error('工作台连接已断开，请重新打开桌面快捷方式。')}
+ catch{connection(false);throw Error('工作台连接已断开，请重新打开桌面快捷方式。')}
  const d=await res.json();if(!res.ok)throw Error(d.error||'操作失败，请重试。');
- put($('connection'),'本机运行');return d
+ connection(true);return d
 }
 const folder=r=>btn('打开文件夹','text',()=>api('folder',{key:r.key}).catch(e=>toast(e.message)),'folder');
 function show(id){
@@ -51,12 +97,15 @@ function nav(id){
    if(!data.catalog)return toast('尚未建立本地索引，请查阅资产检索说明。');
    return view({...data.catalog,name:'TongSIM 资产检索',kind:'catalog'})
  }
- show(id);page=id;put($('title'),pages[id]);mark();
+ show(id);page=id;put($('title'),pages[id]);$('title').title='';mark();
  if(id==='docs'&&!docKey&&data.docs.length)loadDoc(data.docs[0]);
 }
 function mark(){
- document.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('active',n.dataset.nav===page));
- document.querySelectorAll('#opened button').forEach(n=>n.classList.toggle('active',n.dataset.key===page))
+ document.querySelectorAll('[data-nav],#opened button').forEach(n=>{
+   const active=(n.dataset.nav||n.dataset.key)===page;
+   n.classList.toggle('active',active);
+   if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')
+ })
 }
 document.querySelectorAll('[data-nav]').forEach(n=>n.onclick=()=>nav(n.dataset.nav));
 $('back').onclick=()=>nav(previous);$('goCatalog').onclick=()=>nav('catalog');
@@ -65,7 +114,7 @@ function view(r){
  const cat=r.kind==='catalog';
  if(pages[page]&&page!=='catalog')previous=page;
  page=cat?'catalog':r.key;
- show('viewer');put($('title'),r.name);
+ show('viewer');put($('title'),r.name);$('title').title=r.name;
  const info=cat?'本地索引 · '+r.date:(r.scope==='reference'?'仅供参考 · ':'')+r.detail;
  $('actions').replaceChildren(el('span','grow',info),folder(r));
  if(r.kind==='qc')repairButtons(r);
@@ -89,12 +138,12 @@ function reportList(node,list){
    const row=btn('','report',()=>view(r)),name=el('span','name '+r.kind);
    name.append(icon(r.kind==='bp'?'nodes':'scan'),el('b','',r.name));
    const detail=(r.scope==='reference'?'参考 · ':'')+r.detail;
-   row.title=r.name+'  '+detail;row.append(name,el('span','',detail),el('span','badge '+r.state,states[r.state]||r.state),el('time','',r.date),icon('next'));node.append(row)
+   row.title=r.name+'  '+detail;row.append(name,el('span','detail',detail),badge(r.state,states[r.state]||r.state),el('time','',r.date),icon('next'));node.append(row)
  })
 }
 function match(s,q){return q.toLowerCase().trim().split(/\s+/).every(t=>s.toLowerCase().includes(t))}
 function records(){
- document.querySelectorAll('[data-filter]').forEach(n=>n.classList.toggle('active',filter===n.dataset.filter));
+ document.querySelectorAll('[data-filter]').forEach(n=>selected(n,filter===n.dataset.filter));
  reportList($('records'),data.reports.filter(r=>(!filter||r.kind===filter)&&match([r.name,r.detail,states[r.state],r.scope==='reference'?'参考':''].join(' '),$('rquery').value)))
 }
 document.querySelectorAll('[data-filter]').forEach(n=>n.onclick=()=>{filter=n.dataset.filter;records()});
@@ -149,15 +198,14 @@ function displayNames({source,rows,message}){
  const issues=rows.filter(r=>r.invalid||r.count>1||r.paths.length).length;
  list.replaceChildren();
  put($('nameSummary'),rows.length?rows.length+' 个名称 · '+issues+' 个问题名称':'没有拟新增名称');
- put(origin,live?'本机工程':snapshot?'离线索引':'未查工程');
- origin.className='badge'+(live?'':' review');
+ statusLabel(origin,live?'':'review',live?'本机工程':snapshot?'离线索引':'未查工程');
  put($('nameMessage'),message||(live?'按本机工程当前内容核对。':snapshot?'索引可能已过期，新增前请在工程中复核。':'当前仅检查本批名称。'));
  for(const r of rows){
    const row=el('div','name-item'),tags=el('div','name-status'),paths=el('div','name-paths');
-   if(r.invalid)tags.append(el('span','badge fail','名称无效'));
-   if(r.count>1)tags.append(el('span','badge fail','本批重复 × '+r.count));
+   if(r.invalid)tags.append(badge('fail','名称无效'));
+   if(r.count>1)tags.append(badge('fail','本批重复 × '+r.count));
    if(r.paths.length){
-     tags.append(el('span','badge fail',snapshot?'索引重名':'工程重名'));
+     tags.append(badge('fail',snapshot?'索引重名':'工程重名'));
      paths.append(el('div','',r.paths[0]));
      if(r.paths.length>1){
        const more=el('details');more.append(el('summary','','另有 '+(r.paths.length-1)+' 个路径'));
@@ -165,8 +213,8 @@ function displayNames({source,rows,message}){
        paths.append(more)
      }
    }else if(!r.invalid){
-     if(!tags.childElementCount&&live)tags.append(el('span','badge pass','未发现重名'));
-     if(!live)tags.append(el('span','badge review',snapshot?'索引未命中 · 待复核':'工程未核对'))
+     if(!tags.childElementCount&&live)tags.append(badge('pass','未发现重名'));
+     if(!live)tags.append(badge('review',snapshot?'索引未命中 · 待复核':'工程未核对'))
    }
    row.append(el('b','',r.name),tags,paths);list.append(row)
  }
@@ -194,14 +242,14 @@ async function refresh(){
  data=await api('list');
  put($('rc'),data.reports.length);put($('tc'),data.tasks.length);
  reportList($('recent'),data.reports.slice(0,5));records();tasks();docs();
- if(data.catalog)$('catalogInfo').replaceChildren(el('strong','',data.catalog.count.toLocaleString('zh-CN')),' 条索引 · '+data.catalog.date.substring(5)+' 更新');
+ if(data.catalog)$('catalogInfo').replaceChildren(el('strong','',data.catalog.count.toLocaleString('zh-CN')),' 条索引 · ',el('time','',data.catalog.date.substring(5)),' 更新');
  else put($('catalogInfo'),'暂未建立本地索引');
  $('goCatalog').disabled=!data.catalog
 }
 $('refresh').onclick=()=>refresh().then(()=>toast('本地列表已刷新')).catch(e=>toast(e.message));
 function selectMode(kind){
  mode=kind;const qc=mode==='qc',s=sources[mode];
- $('qc').classList.toggle('active',qc);$('bp').classList.toggle('active',!qc);
+ selected($('qc'),qc);selected($('bp'),!qc);
  put($('sourceTitle'),qc?'待检资产':'交互蓝图');put($('format'),qc?'FBX / 文件夹':'UE 蓝图 · .uasset');
  $('pickFolder').hidden=!qc;put($('pick'),qc?'选 FBX':'选蓝图');
  $('options').hidden=!qc;$('bpOptions').hidden=qc;
@@ -257,11 +305,12 @@ function docs(){
 }
 $('dquery').oninput=docs;
 function inline(node,s,path){
- const rx=/(!?)\[([^\]]*)\]\(([^)]+)\)|\x60([^\x60]+)\x60|\*\*(.+?)\*\*/g;
+ const rx=/<br\s*\/?>|(!?)\[([^\]]*)\]\(([^)]+)\)|\x60([^\x60]+)\x60|\*\*(.+?)\*\*/g;
  let start=0;
  for(const m of s.matchAll(rx)){
    node.append(s.slice(start,m.index));start=m.index+m[0].length;
-   if(m[4])node.append(el('code','',m[4]));
+   if(m[0].startsWith('<br'))node.append(el('br'));
+   else if(m[4])node.append(el('code','',m[4]));
    else if(m[5])node.append(el('b','',m[5]));
    else if(m[1]){
      const part=m[3].split('images/')[1];
@@ -307,7 +356,7 @@ function markdown(text,path){
 }
 async function loadDoc(d){
  docKey=d.key;docs();
- const bar=el('div','docbar');bar.append(el('h1','',d.name),folder(d));
+ const bar=el('div','docbar');bar.append(el('h2','',d.name),folder(d));
  const article=$('doc');article.replaceChildren(bar);article.scrollTop=0;
  try{const file=await api('doc',{key:d.key});
    if(docKey===d.key)article.append(markdown(file.text,file.path))

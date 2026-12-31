@@ -27,7 +27,15 @@ ROOT = HERE.parents[1]
 KINDS = {"bp": ("选择交互蓝图", "*.uasset"), "qc": ("选择静态网格", "*.fbx"),
          "task": ("选择生产任务单", "*.json"), "folder": ("选择资产交付文件夹", "")}
 # Bind the catalog only while it is served inside the workbench. The offline copy stays unchanged.
-CATALOG_BUTTON = """<script>
+CATALOG_BUTTON = """<style>
+#useForReview {
+    display:block;width:100%;min-height:40px;margin:12px 0 4px;padding:8px 16px;
+    color:var(--on,#fff);background:var(--ink,#111);border:0;border-radius:99px;
+    font-weight:500;cursor:pointer
+}
+#useForReview:hover { background:var(--over,#333) }
+#useForReview:focus-visible { outline:2px solid var(--text,#252525);outline-offset:4px }
+</style><script>
 const selectedPath = () => document.querySelector("#detail .path")?.textContent || "";
 const showLink = () => {
     const path=selectedPath(), parentBlock=document.querySelector("#detail .path")?.parentElement;
@@ -35,7 +43,6 @@ const showLink = () => {
        !path.startsWith("/Game/") || !data.items.some(item => item.path===path && isBP(item.kind)))return;
     const action=document.createElement("button");action.id="useForReview";
     action.textContent="用这个蓝图做交互验收 →";
-    action.style.cssText="display:block;width:100%;margin:12px 0 4px;padding:10px 12px;color:white;background:#c42a32;border:0;border-radius:7px;font-weight:600;cursor:pointer";
     action.onclick=()=>window.parent.postMessage({type:"useForReview",path}, "*");
     parentBlock.append(action);
 };

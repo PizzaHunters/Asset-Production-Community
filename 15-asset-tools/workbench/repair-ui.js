@@ -58,7 +58,7 @@ const repairButtons=(()=>{
        const row=el('label','fix-row'),input=el('input'),info=el('div','fix-info');
        input.type='checkbox';input.checked=!a.confirm;input.onchange=()=>{error();sync()};
        const heading=el('div','fix-kind',names[a.kind]);
-       heading.append(el('span',a.confirm?'flag':'',a.confirm?'需确认':'可直接处理'));
+       heading.append(a.confirm?badge('review','需确认'):el('span','','可直接处理'));
        const before=el('div','before'),target=el('div','after');
        a.inputs.forEach((path,i)=>before.append(el('div','',(a.kind==='orm'?['R ← ','G ← ','B ← '][i]:'')+path)));
        info.append(heading,before,target,el('small','',a.note));

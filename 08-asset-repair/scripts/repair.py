@@ -190,11 +190,11 @@ def comparison(summary):
     for item in summary["actions"]:
         source = "<br>".join(map(esc, item["inputs"]))
         note = esc(item.get("result", item["note"]))
-        rows.append(f'<td class="file">{source}</td><td class="file">{esc(item["target"])}</td><td>{note}</td>')
+        rows.append((source, esc(item["target"]), note))
     return ('<h2>修复前后对照</h2><p>不符合项 '
             f'{a["errors"]} → {b["errors"]}　需复核 {a["warnings"]} → {b["warnings"]}　'
             f'三角面 {a["triangles"]:,} → {b["triangles"]:,}</p>'
-            + table(["送检文件", "副本文件", "处理内容"], rows)
+            + table(["送检文件", "副本文件", "处理内容"], rows, {0: "file", 1: "file"})
             + '<p class="muted">仅输出参检模型和贴图。原件未变，未改写源工程或外部引用。文件名、路径有变化时请复核引用。</p>')
 
 
@@ -249,8 +249,8 @@ def execute(files, report, selected, dest, *, blender=None):
         save(product / "report.json", after)
         save(product / "repair.json", {**summary, "original": report["inputs"], "outputs": after["inputs"],
                                        "rules": report["rules"], "not_submitted": report.get("skipped", [])})
-        page = html(after, after["submission"], now.strftime("%Y-%m-%d %H:%M:%S %z"))
-        page = page.replace("</header>", "</header>" + comparison(summary), 1)
+        page = html(after, after["submission"], now.strftime("%Y-%m-%d %H:%M:%S %z"),
+                    comparison_html=comparison(summary))
         (product / "report.html").write_text(page, encoding="utf-8")
         require(not dest.exists(), "输出目录已存在，已停止。")
         product.rename(dest)

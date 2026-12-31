@@ -1,5 +1,11 @@
 <a name="top"></a>
-![TongSIM 资产生产工作台 · 模型与贴图、交互蓝图、场景配置](docs/images/cover.png)
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
+  <img src="docs/images/cover.png" width="100%" alt="TongSIM 资产生产工作台，从模型与贴图到可交互的仿真资产">
+</picture>
+</p>
 
 <p align="center">
   <a href="#用-codex-开始"><strong>快速开始</strong></a> &nbsp;·&nbsp;
@@ -8,7 +14,7 @@
   <a href="#参考手册"><strong>参考手册</strong></a>
 </p>
 
-**TongSIM 资产生产工作台** 用于 Unreal Engine 仿真项目。把需求或交付文件交给 Codex，它会查阅[项目规范](02-asset-specification/README.md)，调用本地工具，返回制作计划或检查报告。
+**TongSIM 资产生产工作台** 面向 Unreal Engine 仿真项目。把需求或交付文件交给 Codex，它会查阅[项目规范](02-asset-specification/README.md)，调用本地工具，返回制作计划或检查报告。
 
 - **收到一批资产**，直接[检查 FBX 和贴图](#质检与修复)，无需建任务单。
 - **制作新资产**，用 `task.json` 跟踪预算和交付物，按需进行 [UE 导入与交互验收](#ue-与交互验收)。
@@ -58,7 +64,12 @@ cd Asset-Production-Community
 
 **默认由 Codex 调度。** 项目规范给出判断标准，`SKILL.md` 说明该调用哪个工具，脚本负责实测。需要自己选文件、查记录或填写验收单时，也可以打开[桌面工作台](#手动操作)。
 
-![用户提交需求后，Codex 查阅规范、选择技能和本地工具，返回计划、检查报告或下一步。资产生产已有工具，场景搭建处于测试阶段，自动搭建仍在规划中。](docs/images/platform-architecture.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/platform-architecture-dark.png">
+  <img src="docs/images/platform-architecture.png" width="100%" alt="用户提交需求后，Codex 查阅规范、选择技能和本地工具，返回计划、检查报告或下一步。资产生产已有工具，场景搭建处于测试阶段，自动搭建仍在规划中。">
+</picture>
+</p>
 
 ## 质检与修复
 
@@ -68,7 +79,12 @@ cd Asset-Production-Community
 
 [独立质检](07-asset-validation/SKILL.md)会生成给评审人看的 HTML 报告和供程序读取的 JSON 数据。只需检查时，到这里就可以结束。确认修复后，工具会另存副本，按相同规则复检。
 
-![独立送检与修复流程。保留原件、只读质检、确认范围、生成副本、对照复检。](docs/images/file-repair-flow.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/file-repair-flow-dark.png">
+  <img src="docs/images/file-repair-flow.png" width="100%" alt="独立送检与修复流程。保留原件、只读质检、确认范围、生成副本、对照复检。">
+</picture>
+</p>
 
 **UV0 利用率**按贴图组计算，重叠区域只计一次，越界部分不计。请一次送齐共用贴图的部件。
 
@@ -88,7 +104,12 @@ cd Asset-Production-Community
 
 [旧版水瓶报告](07-asset-validation/examples/TongWater_550.json)演示了另一种问题。基础色后缀用了 `_BC`，确认用途后应改为 `_D`。这份报告没有统计 UV 利用率，原始送检包也未随仓库附带。
 
-![旧版报告中的基础色命名问题](docs/images/file-review.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/file-review-dark.png">
+  <img src="docs/images/file-review.png" width="100%" alt="旧版报告中的基础色命名问题">
+</picture>
+</p>
 
 </details>
 
@@ -105,7 +126,12 @@ cd Asset-Production-Community
 
 查重工具优先查本机工程和项目内容插件，离线时回退到本地索引。没有索引仍可查本批重名。查重不预留名称，创建前须在 UE 复核。
 
-![名称查重同时显示已占用路径、同批重复和离线待复核状态](docs/images/name-check.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/name-check-dark.png">
+  <img src="docs/images/name-check.png" width="100%" alt="名称查重同时显示已占用路径、同批重复和离线待复核状态">
+</picture>
+</p>
 
 </details>
 
@@ -122,7 +148,12 @@ Codex 可按[修复说明](08-asset-repair/使用说明.md)调用脚本，整理
 
 制作新资产时，先让 Codex 拆解需求，确认部件、面数和交付范围。**只交文件的任务可以跳过 UE，整套复用的资产仍须质检。** 检索和效果图评审可分别启用。
 
-![主线从任务规划、准备资产、文件质检，到按需进入 UE、人工验收和交付。未通过时返回相应环节返工和复检。](docs/images/asset-production-flow.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/asset-production-flow-dark.png">
+  <img src="docs/images/asset-production-flow.png" width="100%" alt="主线从任务规划、准备资产、文件质检，到按需进入 UE、人工验收和交付。未通过时返回相应环节返工和复检。">
+</picture>
+</p>
 
 [总调度](01-asset-production/references/dispatch.md)核对任务单和每一步提交的记录，确认产物有效后再推进。任务要求审图时由人确认效果图，最终验收也由人完成。自动建模和贴图绘制尚未接入。
 
@@ -186,7 +217,12 @@ Codex 可按[修复说明](08-asset-repair/使用说明.md)调用脚本，整理
 
 目前可按已有规范手动配置场景。以带桌椅的房间为例，检查房间边界能否被正确识别、角色能否走到座位前、声音能否随距离衰减。
 
-![房间配置示意图。标出房间边界、从门到工位的导航路径、声源位置和衰减范围。](docs/images/scene-configuration.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-configuration-dark.png">
+  <img src="docs/images/scene-configuration.png" width="100%" alt="房间配置示意图。标出房间边界、从门到工位的导航路径、声源位置和衰减范围。">
+</picture>
+</p>
 
 | 搭建时要解决的问题 | 现有配置规范 |
 | --- | --- |
@@ -223,15 +259,20 @@ Codex 可按[修复说明](08-asset-repair/使用说明.md)调用脚本，整理
 <details>
 <summary><strong>手动操作 · 启动桌面工作台或下载独立质检工具</strong></summary>
 
-需要自己选文件、查看报告或填写验收单时，可使用本地桌面工作台。独立运行无需连接 Codex，也不会推进生产任务。
+本地工作台支持手动选文件、查看报告和填写验收单。独立运行无需连接 Codex，也不会推进生产任务。
 
 1. 在 Windows 安装带 Tcl/Tk 的 Python 3.10 或更高版本。双击根目录的 **TongSIM 资产工作台.exe**，也可用 [资产工作台.cmd](资产工作台.cmd) 查看启动信息。保留启动器和 `15-asset-tools` 在同一目录。
 2. 在「资产质检」选交付目录或单个 FBX，在「交互验收」选蓝图。可按需关联任务单。新资产在「名称查重」里核对，已有资产先[更新本地索引](04-asset-search/references/search.md#2-更新索引)再检索。
 3. 从「检查记录」打开[水瓶报告示例](07-asset-validation/examples/TongWater_550.html)或本机报告。按 `Ctrl + K` 可查找工具、任务、报告和规范。实测记录记得在关闭页面前导出。
 
-![TongSIM 本地工作台，供手动选择交付文件、查重和查看验收记录](docs/images/workbench.png)
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workbench-dark.png">
+  <img src="docs/images/workbench.png" width="100%" alt="TongSIM 本地工作台，供手动选择交付文件、查重和查看验收记录">
+</picture>
+</p>
 
-*界面使用演示索引和仓库内的样例报告。*
+界面默认跟随系统。可在右上角切换浅色或深色，详见[工作台使用说明](15-asset-tools/使用说明.md)。截图使用演示索引和仓库自带的报告。
 
 仅需验收外部交付包时，可单独下载并解压 [资产质检工具包](07-asset-validation/dist/TongSIM-Asset-Validation.zip)，双击包内的 `资产质检.cmd`。完整的修复和交互入口在工作台中。
 

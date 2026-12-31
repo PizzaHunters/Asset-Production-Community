@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TongSIM 资产工作台</title><link rel="icon" href="brand.svg"><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><script defer src="repair-ui.js"></script></head>
+<title>TongSIM 资产生产工作台</title><link rel="icon" href="brand.svg"><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><script defer src="repair-ui.js"></script></head>
 <body>
 <aside>
-<div class="brand"><img src="brand.svg" alt=""><div>TongSIM<small>资产工作台</small></div></div>
-<nav>
+<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" class="mark" aria-hidden="true" viewBox="0 0 128 128" fill="currentColor"><path d="M12 31L36 17V68L65 85L93 69V45L116 31V80L65 111L12 80Z M41 41L65 27L89 41L65 54Z"/></svg><div>TongSIM<small>资产生产工作台</small></div></div>
+<nav aria-label="工作台导航">
 <div class="section">生产管理</div>
 <button data-nav="home"><i data-i="home"></i>检查工作台</button>
 <button data-nav="names"><i data-i="tag"></i>名称查重</button>
@@ -14,49 +14,68 @@
 <button data-nav="docs"><i data-i="book"></i>规范与说明</button>
 </nav>
 <div id="opened"></div>
-<div class="foot"><b></b><span id="connection">本机运行</span><span>v1.0</span></div>
+<div class="foot"><span id="connection" role="status"><i data-i="success"></i>本机运行</span><span>v1.0</span></div>
 </aside>
 <main>
-<header><button id="back" class="ghost" title="返回" hidden><i data-i="back"></i></button><h1 id="title">检查工作台</h1>
+<header><button id="back" class="ghost" title="返回" aria-label="返回" hidden><i data-i="back"></i></button><h1 id="title">检查工作台</h1>
 <div class="grow"></div>
-<button class="finder" id="find"><i data-i="search"></i>搜索记录、任务和规范 <kbd>Ctrl K</kbd></button>
+<button class="finder" title="搜索记录、任务和规范 · Ctrl K" id="find" aria-label="搜索记录、任务和规范" aria-keyshortcuts="Control+k Meta+k"><i data-i="search"></i><span>搜索记录、任务和规范</span><kbd>Ctrl K</kbd></button>
 <button class="ghost" id="refresh" title="刷新本地数据" aria-label="刷新本地数据"><i data-i="refresh"></i></button>
+<div class="appearance segmented" role="group" aria-label="界面外观">
+<button data-mode="light" title="浅色" aria-label="浅色"><i data-i="sun"></i></button>
+<button data-mode="dark" title="深色" aria-label="深色"><i data-i="moon"></i></button>
+<button data-mode="system" title="跟随系统" aria-label="跟随系统" aria-pressed="true"><i data-i="screen"></i></button>
+</div>
 </header>
 <section id="home">
 <div class="split">
 <div class="panel entry">
-<div class="tabs"><button id="qc" class="active"><i data-i="scan"></i>资产质检</button><button id="bp"><i data-i="nodes"></i>交互验收</button></div>
+<div class="tabs" role="group" aria-label="检查方式"><button id="qc" class="active"><i data-i="scan"></i>资产质检</button><button id="bp"><i data-i="nodes"></i>交互验收</button></div>
 <div class="fields">
 <div class="row"><h3 id="sourceTitle">待检资产</h3><span id="format">FBX / 文件夹</span></div>
 <div class="line selectline">
-<div id="file" class="file"><i data-i="folder"></i><span>请选择资产</span></div>
+<div id="file" class="file" role="status"><i data-i="folder"></i><span>请选择资产</span></div>
 <button id="pickFolder" class="secondary">选文件夹</button>
 <button id="pick" class="secondary">选 FBX</button>
 </div>
-<div class="row"><h3>关联任务 <span>可选</span></h3></div>
+<div class="row"><h3><label for="task">关联任务</label> <span>可选</span></h3></div>
 <div class="line"><select id="task" aria-label="关联任务"></select><button id="custom" class="secondary" title="选择其他任务单">浏览…</button></div>
-<div class="options" id="options"><label>三角面上限 <input id="limit" aria-label="三角面上限" type="number" min="1" max="999999999999" step="1" placeholder="可留空"></label><label title="检查基础色、法线及 ORM 贴图"><input type="checkbox" id="pbr">完整 PBR 贴图</label></div>
+<div class="options" id="options"><label>三角面上限 <input id="limit" aria-label="三角面上限" type="number" min="1" max="999999999999" step="1" placeholder="可留空"></label><label title="检查基础色、法线及 ORM 贴图"><input type="checkbox" id="pbr" role="switch">完整 PBR 贴图</label></div>
 <div class="options" id="bpOptions" hidden><i data-i="info"></i>检查蓝图结构，生成待实测的交互验收单。</div>
 <div class="runline"><button class="primary" id="run"><i data-i="play"></i><span>开始质检</span></button><small id="hint">检查贴图时请选择整个交付文件夹。</small></div>
 <div id="error" role="alert" hidden></div>
 </div></div>
-<div class="panel library">
-<div class="art">
-<svg viewBox="0 0 300 150" aria-hidden="true">
-<defs><pattern id="dots" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="2" cy="2" r=".85" fill="#c3cbd8"/></pattern></defs>
-<rect width="300" height="150" fill="url(#dots)"/>
-<g transform="translate(150 22)" stroke="#8192ac" stroke-width="1" stroke-linejoin="round">
-<path d="M-134 63 0 126 134 63M-124 83 0 23 124 83M-104 93 0 43 104 93M-94 43 54 114M94 43 -54 114M0 0V126" fill="none" stroke="#d4dbe5"/>
-<path fill="#d6dfeb" d="M-90 74 0 30 90 74 0 118Z" stroke="none"/>
-<path fill="#fdfefe" d="M-85 67 0 26 85 67 0 108Z"/><path fill="#eef2f8" d="M-85 67 0 108V114L-85 73Z"/><path fill="#bdcbe0" d="M85 67 0 108V114L85 73Z"/>
-<path d="M-56 53 0 80 56 53M-28 39 56 80M28 39 -56 80M0 26V108" fill="none" stroke="#c7d1e2"/>
-<g fill="#fff" stroke="#4f6686"><path d="M-58 46 -32 33 -6 46 -32 59Z"/><path fill="#eff3f9" d="M-58 46 -32 59V86L-58 73Z"/><path fill="#aabbcf" d="M-6 46 -32 59V86L-6 73Z"/>
-<path d="M6 46 32 33 58 46 32 59Z"/><path fill="#eff3f9" d="M6 46 32 59V86L6 73Z"/><path fill="#aabbcf" d="M58 46 32 59V86L58 73Z"/>
-<path d="M-26 62 0 49 26 62 0 75Z"/><path fill="#eff3f9" d="M-26 62 0 75V102L-26 89Z"/><path fill="#aabbcf" d="M26 62 0 75V102L26 89Z"/></g>
-<path d="M-26 21V62M26 21V62M0 37V75" stroke="#d84244" stroke-dasharray="3 3"/>
-<g stroke="#b5232c"><path fill="#ff6562" d="M-26 1 0 -12 26 1 0 14Z"/><path fill="#eb3939" d="M-26 1 0 14V41L-26 28Z"/><path fill="#b7202a" d="M26 1 0 14V41L26 28Z"/></g>
-<path fill="none" d="M33 13H71L84 0H101M-65 48H-84L-98 34H-114"/><circle fill="#d32b30" stroke="none" cx="101" cy="0" r="3"/><circle fill="white" cx="-114" cy="34" r="2.5"/>
-</g></svg></div>
+<div class="library">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 360 224" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" x="0" y="-8" patternUnits="userSpaceOnUse" width="72" height="36">
+      <path d="M0 0 72 36M0 36 72 0" stroke="currentColor" stroke-width=".65"/>
+    </pattern>
+    <g id="unit" stroke="var(--edge)" stroke-width=".9">
+      <path d="M-34 0 0 -17 34 0 0 17Z" fill="var(--paper)"/>
+      <path d="M-34 0 0 17V54L-34 37Z" fill="var(--wash)"/>
+      <path d="M0 17 34 0V37L0 54Z" fill="var(--line)"/>
+    </g>
+  </defs>
+  <path d="M0 118 180 28 360 118 180 208Z" fill="url(#grid)" opacity=".35"/>
+  <path d="M106 118 180 81 254 118 180 155Z" stroke="var(--edge)" stroke-dasharray="2 4"/>
+  <g stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4">
+    <path d="M184 62V110M218 79V127M252 62V110"/>
+  </g>
+  <g transform="translate(180 91)">
+    <use href="#unit"/><use href="#unit" x="-38" y="19"/>
+    <use href="#unit" x="38" y="19"/><use href="#unit" y="38"/>
+    <use href="#unit" y="-41"/><use href="#unit" x="-38" y="-22"/>
+    <use href="#unit" y="-3"/>
+  </g>
+  <g stroke="var(--ink)" transform="translate(218 25)">
+    <path d="M-34 0 0 -17 34 0 0 17Z" fill="var(--muted)"/>
+    <path d="M-34 0 0 17V54L-34 37Z" fill="var(--over)"/>
+    <path d="M0 17 34 0V37L0 54Z" fill="var(--ink)"/>
+  </g>
+</svg>
+</div>
 <div class="libtext"><h2>TongSIM 资产库</h2><div id="catalogInfo">正在读取索引…</div>
 <button class="wide secondary" id="goCatalog">检索已有资产<i data-i="arrow"></i></button></div>
 </div></div>
@@ -87,14 +106,14 @@
 <div id="nameRows"></div>
 </div>
 </section>
-<section id="reports" hidden><div class="panel"><div class="bar filters"><div id="filters"><button class="active" data-filter="">全部</button><button data-filter="qc">资产质检</button><button data-filter="bp">交互验收</button></div><input id="rquery" type="search" placeholder="查找资产或报告" aria-label="查找资产或报告"></div><div id="records"></div></div><p class="note">收录默认质检目录和本地蓝图验收单。实测记录单独导出后，可回到原验收单重新载入。</p></section>
+<section id="reports" hidden><div class="panel"><div class="bar filters"><div id="filters" class="segmented" role="group" aria-label="检查类型"><button class="active" data-filter="">全部</button><button data-filter="qc">资产质检</button><button data-filter="bp">交互验收</button></div><input id="rquery" type="search" placeholder="查找资产或报告" aria-label="查找资产或报告"></div><div id="records"></div></div><p class="note">收录默认质检目录和本地蓝图验收单。实测记录单独导出后，可回到原验收单重新载入。</p></section>
 <section id="tasks" hidden><div id="tasklist"></div></section>
 <section id="docs" hidden><div class="panel docs"><div class="shelf"><input id="dquery" type="search" placeholder="搜索规范和使用说明" aria-label="搜索规范和使用说明"><div id="doclist"></div></div><article id="doc"></article></div></section>
 <section id="viewer" hidden><div id="actions"></div><div id="frames"></div></section>
 </main>
-<dialog id="search"><div class="searchline"><i data-i="search"></i><input type="search" id="q" placeholder="搜索检查记录、任务、规范或工具" aria-label="全局搜索"><kbd>Esc</kbd></div><div id="results"></div></dialog>
+<dialog id="search" aria-label="全局搜索"><div class="searchline"><i data-i="search"></i><input type="search" id="q" placeholder="搜索检查记录、任务、规范或工具" aria-label="全局搜索"><kbd>Esc</kbd></div><div id="results"></div></dialog>
 <dialog id="fixbox" aria-labelledby="fix-title">
-<div class="fix-header"><div><h2 id="fix-title">修复预览</h2><p id="fix-sub"></p></div><button id="fix-close" class="ghost" aria-label="关闭预览">×</button></div>
+<div class="fix-header"><div><h2 id="fix-title">修复预览</h2><p id="fix-sub"></p></div><button id="fix-close" class="ghost" aria-label="关闭预览"><i data-i="close"></i></button></div>
 <div class="fix-body">
 <div id="fix-original"></div>
 <div id="fix-list"></div>

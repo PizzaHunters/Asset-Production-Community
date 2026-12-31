@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44"><path fill="#db3637" d="M20 0 40 10 20 20 0 10Z"/><path fill="#222c3e" d="M0 14 18 23V44L0 34Z"/><path fill="#76859c" d="M22 23 40 14V34L22 44Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="#111111">
+  <style>@media(prefers-color-scheme:dark){svg{fill:#FAFAFA}}</style>
+  <path d="M12 31L36 17V68L65 85L93 69V45L116 31V80L65 111L12 80Z M41 41L65 27L89 41L65 54Z"/>
+</svg>

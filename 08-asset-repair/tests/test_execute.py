@@ -54,7 +54,10 @@ class ExecuteTests(unittest.TestCase):
         self.assertTrue((self.dest / "delivery" / new).is_file())
         self.assertFalse((self.dest / "delivery" / old).exists())
         self.assertEqual({rel: repair.digest(p) for rel, p in self.files.items()}, before["inputs"])
-        self.assertIn("修复前后对照", (self.dest / "report.html").read_text(encoding="utf8"))
+        page = (self.dest / "report.html").read_text(encoding="utf8")
+        self.assertLess(page.index("<h1>"), page.index("修复前后对照"))
+        self.assertIn(f'data-label="送检文件">{old}</td>', page)
+        self.assertIn(f'data-label="副本文件">{new}</td>', page)
         self.assertEqual(json.loads((self.dest / "repair.json").read_text("utf8"))["outputs"], after["inputs"])
         with self.assertRaises(ValueError):
             self.run_repair()

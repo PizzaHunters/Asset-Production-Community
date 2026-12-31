@@ -2,36 +2,140 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
 <title>MineralWater · 资产质检</title><style>
-*{box-sizing:border-box} body{margin:0;background:#f0f3f6;color:#14283a;font:15px/1.65 'Microsoft YaHei UI',system-ui,sans-serif}
-main{max-width:1160px;margin:32px auto;background:white;padding:42px 52px;border-top:5px solid #aa2130}
-header,.section{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
-.tag{font-weight:750;color:#ac2334;font-size:14px;letter-spacing:.04em}
-h1{font-size:30px;line-height:1.35;margin:12px 0 6px;overflow-wrap:anywhere}
-h2{font-size:20px;margin:32px 0 10px}
-h3{margin:0;font-size:18px}
-small,.muted,footer{color:#556a7c;font-size:13px}
-.outcome{font-size:23px;font-weight:700}
-.fail,.error{color:#b21e35}.review,.warning,.incomplete{color:#945305}.pass{color:#097452}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#162c40;color:white;margin:26px 0 14px;padding:22px 26px;gap:20px}
-.metrics b{font-weight:650;font-size:26px;line-height:1.3;display:block}
-.metrics span{display:block;color:#d6e1ea;font-size:13px;margin-top:5px}
-.ruleline{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;font-weight:600}
-.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
-th{background:#eaf0f5;font-size:13px;white-space:nowrap}
-td,th{padding:11px 12px;border-bottom:1px solid #dce4eb;vertical-align:top}
-td.file{min-width:160px;max-width:300px;overflow-wrap:anywhere;font-weight:550}
-td em{font-style:normal;font-weight:650;white-space:nowrap}
-tr:last-child td{border-bottom:1px solid #bdcbd6}
-.instruction{color:#42586a} .nowrap{white-space:nowrap}p{margin:.5em 0}
-footer{border-top:1px solid #ced8e0;padding-top:12px;margin-top:25px}
-button{background:#fff;color:#21384b;border:1px solid #a9bdcb;font:inherit;font-size:13px;cursor:pointer;padding:6px 15px}
-button:hover{background:#eaf0f5}
-summary{cursor:pointer;font-weight:600;margin-top:18px}ul{margin:10px 0 12px;padding-left:22px}
-details,li{overflow-wrap:anywhere}
-@media(max-width:760px){main{margin:0;padding:21px 16px}.metrics{grid-template-columns:1fr 1fr;padding:16px}h1{font-size:24px}}
-@media print{body,main{margin:0;background:white;padding:0}main{border:0}.metrics,.metrics span{background:white;color:#152839;padding:6px 0}h2{break-after:avoid}tr{break-inside:avoid}button{display:none}.scroll{overflow:visible}td,th{font-size:10px;padding:5px}}
+:root {
+  --paper:#FFFFFF; --ground:#F6F6F6; --wash:#EDEDED; --line:#DEDEDE; --edge:#808080;
+  --muted:#616161; --text:#252525; --ink:#111111; --over:#333333; --on:#FFFFFF;
+  --ok:#177446; --warning:#8F5200; --error:#B33434;
+  --font:"Inter","Helvetica Neue","Segoe UI",Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  color-scheme:light; color:var(--text); background:var(--paper); font:15px/1.6 var(--font);
+}
+@media screen and (prefers-color-scheme:dark) {
+  :root {
+    --paper:#151515; --ground:#1E1E1E; --wash:#2B2B2B; --line:#393939; --edge:#858585;
+    --muted:#B0B0B0; --text:#E8E8E8; --ink:#FAFAFA; --over:#DFDFDF; --on:#151515;
+    --ok:#86D5A4; --warning:#F4C778; --error:#FF9898; color-scheme:dark;
+  }
+}
+* { box-sizing:border-box }
+body,h1,h2,p,ul { margin:0 }
+main { width:min(1080px,calc(100% - 64px)); margin:0 auto; padding:24px 0 40px; overflow-wrap:anywhere }
+header,.section,.tag,.outcome,.ruleline,.ruleline>span,.verdict,button {
+  display:flex; align-items:center; gap:8px;
+}
+header,.section,.ruleline { flex-wrap:wrap; justify-content:space-between; gap:12px 24px }
+header { padding-bottom:20px; border-bottom:1px solid var(--line) }
+.tag { color:var(--ink); font-size:16px; font-weight:600 }
+svg { display:block; width:18px; height:18px; flex:none }
+.mark { width:28px; height:28px; margin-left:-2px; fill:currentColor }
+button {
+  border:0; border-radius:99px; cursor:pointer; background:var(--ink); color:var(--on);
+  height:32px; padding:0 16px; font:500 14px var(--font);
+}
+button:hover { background:var(--over) }
+:focus-visible { outline:2px solid var(--text); outline-offset:4px }
+@media (prefers-reduced-motion:no-preference) {
+  button,tbody tr { transition:background-color 150ms }
+}
+.section { margin:32px 0 8px }
+h1,h2 { color:var(--ink); font-weight:600; letter-spacing:-.02em }
+h1 { font-size:36px; line-height:44px }
+h2 { margin:40px 0 16px; font-size:24px; line-height:32px }
+small,.muted,footer { color:var(--muted); font:13px/20px var(--font) }
+.meta { display:flex; flex-wrap:wrap; gap:4px 20px }
+time,td.file,td.file small { font:13px/20px var(--mono) }
+.outcome { font-size:20px; font-weight:600 }
+.outcome svg { width:24px; height:24px }
+.fail,.error { color:var(--error) }
+.review,.warning,.incomplete { color:var(--warning) }
+.pass { color:var(--ok) }
+.metrics {
+  display:grid; grid-template-columns:1fr 1.5fr .85fr 1fr; margin:24px 0 20px;
+  padding:24px 0; gap:20px 0; background:var(--ground); border-radius:20px;
+}
+.metrics>div { padding:0 24px; border-left:1px solid var(--line) }
+.metrics>div:first-child { border:0 }
+.metrics b { font:600 28px/36px var(--mono); color:var(--ink); display:block }
+.metrics span { display:block; color:var(--muted); font-size:13px; margin-top:4px }
+.ruleline { justify-content:flex-start; font-size:14px; margin-bottom:16px }
+.ruleline>span { flex-wrap:wrap; gap:4px 8px }
+.verdict { display:inline-flex; vertical-align:middle; font-style:normal; white-space:nowrap; font-weight:500; gap:6px }
+.scroll { overflow:auto; border:1px solid var(--line); border-radius:20px }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; font-variant-numeric:tabular-nums }
+th { background:var(--ground); white-space:nowrap; font-size:13px; font-weight:500; color:var(--muted) }
+td,th { padding:12px; border-bottom:1px solid var(--line); vertical-align:top }
+th:first-child,td:first-child { padding-left:20px }
+th:last-child,td:last-child { padding-right:20px }
+tr:last-child td { border-bottom:0 }
+tbody tr:hover { background:var(--ground) }
+td.file { min-width:148px; max-width:316px }
+@media screen and (min-width:920px) { td:nth-child(2).file { min-width:240px } }
+td.file small { color:var(--muted) }
+.nowrap { white-space:nowrap }
+p { margin-top:12px }
+footer { border-top:1px solid var(--line); padding-top:16px; margin-top:32px }
+summary { cursor:pointer; font-weight:500; margin-top:20px }
+ul { padding-left:20px }
+li+li,details ul { margin-top:8px }
+li::marker { color:var(--edge) }
+@media screen and (max-width:920px) {
+  main { width:calc(100% - 40px) }
+  .metrics { grid-template-columns:1fr 1fr; padding:16px 0 }
+  .metrics>div { padding:0 16px }
+  .metrics>div:nth-child(3) { border:0 }
+}
+@media screen and (max-width:680px) {
+  main { width:calc(100% - 32px); padding:16px 0 24px }
+  header,.section { gap:12px }
+  .tag { font-size:14px }
+  .tag span { display:none }
+  button { padding:0 12px; font-size:13px }
+  .section { margin-top:24px }
+  h1 { font-size:26px; line-height:32px }
+  h2 { font-size:20px; line-height:28px; margin:32px 0 12px }
+  .outcome,.outcome svg { font-size:16px; height:20px }
+  .metrics b { font-size:23px; line-height:28px }
+  .ruleline { gap:8px 16px; font-size:13px }
+  .scroll { overflow:visible; border:0 }
+  table,tbody,tr,td { display:block }
+  thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  tr { padding:12px 16px; border:1px solid var(--line); border-radius:20px }
+  tr+tr { margin-top:8px }
+  td,td:first-child,td:last-child,td.file {
+    position:relative; padding:4px 0 4px 40%; min-height:28px; font-size:13px;
+    min-width:0; max-width:none; border:0; white-space:normal;
+  }
+  td::before {
+    position:absolute; left:0; width:38%; content:attr(data-label);
+    color:var(--muted); font:13px/20px var(--font);
+  }
+}
+@media print {
+  @page { margin:13mm }
+  :root { font-size:10px }
+  main { width:100%; padding:0 }
+  header { padding-bottom:8px }
+  button { display:none }
+  .section,h2 { margin:16px 0 6px }
+  h1 { font-size:22px; line-height:28px }
+  h2,.outcome,.tag { font-size:15px; line-height:20px }
+  h2 { break-after:avoid }
+  .metrics,.ruleline,tr { break-inside:avoid }
+  .metrics { margin:12px 0; padding:8px 0; border:1px solid var(--line); border-radius:8px }
+  .metrics>div { padding:0 12px }
+  .metrics b { font-size:17px; line-height:20px }
+  .scroll { overflow:visible; border:0 }
+  .ruleline { gap:4px 12px; margin:0 }
+  .verdict { gap:3px }
+  svg { width:13px; height:13px }
+  td,th,td.file,td.file small,small,footer,.muted,.metrics span,time,.ruleline { font-size:10px; line-height:15px }
+  th,td,th:first-child,td:first-child,th:last-child,td:last-child { padding:5px }
+  td.file { min-width:92px; max-width:190px }
+  p,footer { margin-top:8px }
+}
 </style></head><body><main>
-<header><div class="tag">TongSIM / TongWorld　资产文件质检</div><button onclick="window.print()">打印 / 保存 PDF</button></header>
-<div class="section"><h1>MineralWater</h1><div class="outcome fail">未通过</div></div>
-<div class="muted">2026-12-29 14:48:47 +0800　·　独立验收　·　按提交内容检查贴图</div>
-<div class="metrics"><div><b>2 / 4</b><span>FBX / 贴图文件</span></div><div><b>2,986</b><span>已统计的 LOD 0 三角面 · 上限 3,000</span></div><div><b>1</b><span>不符合项</span></div><div><b>0 / 0</b><span>需复核 / 未完成</span></div></div><div class="ruleline"><span class="error">资源命名　不符合</span><span class="pass">尺寸与变换　通过</span><span class="pass">网格与面数　通过</span><span class="pass">主 UV　通过</span><span class="pass">贴图与通道　通过</span></div><h2>问题与修改建议</h2><div class="scroll"><table><thead><tr><th>结论</th><th>文件 / 对象</th><th>实测问题</th><th>处理建议</th></tr></thead><tbody><tr><td><em class="error">不符合</em><br><small>资源命名</small></td><td class="file">Textures/T_TongWater_550_BC.png</td><td>贴图名称或用途后缀不符合规范。</td><td class="instruction">改为 T_TongWater_550_D.png</td></tr></tbody></table></div><h2>网格实测</h2><div class="scroll"><table><thead><tr><th>FBX / 网格</th><th>三角面</th><th>顶点</th><th>尺寸 XYZ（cm）</th><th>退化 / 重复面</th><th>非流形边</th><th>UV 越界 / 重叠</th></tr></thead><tbody><tr><td class="file">FBX/SM_TongWater_550_Body.fbx<br><small>SM_TongWater_550_Body</small></td><td>2,554</td><td>1,283</td><td>6.90 × 6.91 × 23.82</td><td>0 / 0</td><td>0</td><td>0 / 0</td></tr><tr><td class="file">FBX/SM_TongWater_550_Cap.fbx<br><small>SM_TongWater_550_Cap</small></td><td>432</td><td>218</td><td>3.36 × 3.36 × 1.61</td><td>0 / 0</td><td>0</td><td>0 / 0</td></tr></tbody></table></div><p class="muted">按导入后的单网格统计，UV0 越界按面角计数，重叠按三角形对计数。尺寸为场景空间包围盒。</p><h2>贴图实测</h2><div class="scroll"><table><thead><tr><th>文件</th><th>格式</th><th>分辨率</th><th>通道数</th><th>每像素位数</th></tr></thead><tbody><tr><td class="file">Textures/T_TongWater_550_BC.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr><tr><td class="file">Textures/T_TongWater_550_Mask.tga</td><td>targa</td><td class="nowrap">2048 × 2048</td><td>4</td><td>32 bit</td></tr><tr><td class="file">Textures/T_TongWater_550_N.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr><tr><td class="file">Textures/T_TongWater_550_ORM.png</td><td>png</td><td class="nowrap">2048 × 2048</td><td>3</td><td>24 bit</td></tr></tbody></table></div><h2>人工与工程复核</h2><ul><li>对照参考图确认实物尺寸、正面朝 UE 的 Y+、轴心与装配位置。导入器的单位换算不代表 UE 缩放。</li><li>检查法线朝向、平滑、UV 拉伸和有意镜像。UE 内复查简单碰撞、LOD、材质依赖和交互。</li><li>确认基础色观感、法线方向和 ORM 的 RGB 分别对应环境光遮蔽、粗糙度、金属度。检查 UE 压缩和 sRGB。</li></ul><details><summary>未计入的文件与对象（7）</summary><ul><li>Preview/BodyMask.png</li><li>Preview/Mask_ID.png</li><li>Preview/TongWater.png</li><li>Preview/UE_TongWater.png</li><li>Source/Label_TongWater.png</li><li>Source/Mountains.png</li><li>Source/TongLogo1920.png</li></ul></details><footer>资产制作规范 01 命名、03 静态网格体、04 材质贴图　·　检查器 v1.0　·　自动检查不代替最终验收</footer></main></body></html>
+<header><div class="tag"><svg class="mark" aria-hidden="true" viewBox="0 0 128 128"><path d="M12 31L36 17V68L65 85L93 69V45L116 31V80L65 111L12 80Z M41 41L65 27L89 41L65 54Z"/></svg><span>TongSIM / TongWorld</span>资产文件质检</div>
+<button type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H4q-2 0-2-2v-4q0-2 2-2h16q2 0 2 2v4q0 2-2 2h-2M6 14h12v7H6zM18 11.5h.2"/></svg>打印 / 保存 PDF</button></header>
+<div class="section"><h1>MineralWater</h1><span class="outcome fail"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6"/></svg>未通过</span></div>
+<div class="meta muted"><time>2026-12-29 14:48:47 +0800</time><span>独立验收</span><span>按提交内容检查贴图</span></div>
+<div class="metrics"><div><b>2 / 4</b><span>FBX / 贴图文件</span></div><div><b>2,986</b><span>已统计的 LOD 0 三角面 · 上限 3,000</span></div><div><b>1</b><span>不符合项</span></div><div><b>0 / 0</b><span>需复核 / 未完成</span></div></div><div class="ruleline"><span>资源命名<span class="verdict error"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6"/></svg>不符合</span></span><span>尺寸与变换<span class="verdict pass"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6"/></svg>通过</span></span><span>网格与面数<span class="verdict pass"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6"/></svg>通过</span></span><span>主 UV<span class="verdict pass"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6"/></svg>通过</span></span><span>贴图与通道<span class="verdict pass"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6"/></svg>通过</span></span></div><h2>问题与修改建议</h2><div class="scroll"><table><thead><tr><th scope="col">结论</th><th scope="col">文件 / 对象</th><th scope="col">实测问题</th><th scope="col">处理建议</th></tr></thead><tbody><tr><td data-label="结论"><span class="verdict error"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6"/></svg>不符合</span><br><small>资源命名</small></td><td class="file" data-label="文件 / 对象">Textures/T_TongWater_550_BC.png</td><td data-label="实测问题">贴图名称或用途后缀不符合规范。</td><td data-label="处理建议">改为 T_TongWater_550_D.png</td></tr></tbody></table></div><h2>网格实测</h2><div class="scroll"><table><thead><tr><th scope="col">FBX / 网格</th><th scope="col">三角面</th><th scope="col">顶点</th><th scope="col">尺寸 XYZ（cm）</th><th scope="col">退化 / 重复面</th><th scope="col">非流形边</th><th scope="col">UV 越界 / 重叠</th></tr></thead><tbody><tr><td class="file" data-label="FBX / 网格">FBX/SM_TongWater_550_Body.fbx<br><small>SM_TongWater_550_Body</small></td><td data-label="三角面">2,554</td><td data-label="顶点">1,283</td><td data-label="尺寸 XYZ（cm）">6.90 × 6.91 × 23.82</td><td data-label="退化 / 重复面">0 / 0</td><td data-label="非流形边">0</td><td data-label="UV 越界 / 重叠">0 / 0</td></tr><tr><td class="file" data-label="FBX / 网格">FBX/SM_TongWater_550_Cap.fbx<br><small>SM_TongWater_550_Cap</small></td><td data-label="三角面">432</td><td data-label="顶点">218</td><td data-label="尺寸 XYZ（cm）">3.36 × 3.36 × 1.61</td><td data-label="退化 / 重复面">0 / 0</td><td data-label="非流形边">0</td><td data-label="UV 越界 / 重叠">0 / 0</td></tr></tbody></table></div><p class="muted">按导入后的单网格统计，UV0 越界按面角计数，重叠按三角形对计数。尺寸为场景空间包围盒。</p><p class="muted">UV0 利用率未测。</p><h2>贴图实测</h2><div class="scroll"><table><thead><tr><th scope="col">文件</th><th scope="col">格式</th><th scope="col">分辨率</th><th scope="col">通道数</th><th scope="col">每像素位数</th></tr></thead><tbody><tr><td class="file" data-label="文件">Textures/T_TongWater_550_BC.png</td><td data-label="格式">png</td><td class="nowrap" data-label="分辨率">2048 × 2048</td><td data-label="通道数">3</td><td data-label="每像素位数">24 bit</td></tr><tr><td class="file" data-label="文件">Textures/T_TongWater_550_Mask.tga</td><td data-label="格式">targa</td><td class="nowrap" data-label="分辨率">2048 × 2048</td><td data-label="通道数">4</td><td data-label="每像素位数">32 bit</td></tr><tr><td class="file" data-label="文件">Textures/T_TongWater_550_N.png</td><td data-label="格式">png</td><td class="nowrap" data-label="分辨率">2048 × 2048</td><td data-label="通道数">3</td><td data-label="每像素位数">24 bit</td></tr><tr><td class="file" data-label="文件">Textures/T_TongWater_550_ORM.png</td><td data-label="格式">png</td><td class="nowrap" data-label="分辨率">2048 × 2048</td><td data-label="通道数">3</td><td data-label="每像素位数">24 bit</td></tr></tbody></table></div><h2>人工与工程复核</h2><ul><li>对照参考图确认实物尺寸、正面朝 UE 的 Y+、轴心与装配位置。导入器的单位换算不代表 UE 缩放。</li><li>检查法线朝向、平滑、UV 拉伸和有意镜像。UE 内复查简单碰撞、LOD、材质依赖和交互。</li><li>确认基础色观感、法线方向和 ORM 的 RGB 分别对应环境光遮蔽、粗糙度、金属度。检查 UE 压缩和 sRGB。</li></ul><details><summary>未计入的文件与对象（7）</summary><ul><li>Preview/BodyMask.png</li><li>Preview/Mask_ID.png</li><li>Preview/TongWater.png</li><li>Preview/UE_TongWater.png</li><li>Source/Label_TongWater.png</li><li>Source/Mountains.png</li><li>Source/TongLogo1920.png</li></ul></details><footer>资产制作规范 01 命名、03 静态网格体、04 材质贴图　·　检查器 v1.0　·　自动检查不代替最终验收</footer></main></body></html>
