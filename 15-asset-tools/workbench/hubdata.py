@@ -110,6 +110,9 @@ def _read(page, source, kind):
                 if all(isinstance(v, (str, int)) for v in result.values()):
                     if kind in {"bp", "qc", "example"}:
                         return dict(result, _stamp=stamp)
+                    if kind in {"catalog", "doc"}:
+                        # Same path can hold a new document or a regenerated offline page.
+                        return dict(result, fileVersion=f"{stamp}:{info.st_mtime_ns}:{info.st_size}")
                     return dict(result)
         except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, RecursionError):
             pass

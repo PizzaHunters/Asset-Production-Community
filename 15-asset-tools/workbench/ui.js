@@ -87,7 +87,9 @@ async function api(action,args={}){
  connection(true);return d
 }
 const folder=r=>btn('打开文件夹','text',()=>api('folder',{key:r.key}).catch(e=>toast(e.message)),'folder');
+let catalogChoice=0;
 function show(id){
+ catalogChoice++; // Leaving the catalog invalidates any pending BP handoff.
  document.querySelectorAll('main>section').forEach(n=>n.hidden=n.id!==id);
  document.body.classList.toggle('view',id==='viewer');$('back').hidden=id!=='viewer';
  window.scrollTo(0,0)
@@ -242,7 +244,14 @@ $('nameInput').oninput=$('nameTask').onchange=resetNames;
 $('nameInput').onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing){e.preventDefault();runNames()}};
 $('nameCheck').onclick=runNames;
 async function refresh(){
- data=await api('list');
+ const next=await api('list'),old=data.catalog;
+ data=next;
+ if(old&&(old.key!==data.catalog?.key||old.fileVersion!==data.catalog?.fileVersion)){
+   // Reload only the changed catalog. Other frames may contain unsaved checks.
+   opened.get(old.key)?.remove();
+   opened.delete(old.key);
+   if(page==='catalog')nav(data.catalog?'catalog':'home')
+ }
  put($('rc'),data.reports.length);put($('tc'),data.tasks.length);
  reportList($('recent'),data.reports.slice(0,5));records();tasks();syncDocs();
  if(data.catalog)$('catalogInfo').replaceChildren(el('strong','',data.catalog.count.toLocaleString('zh-CN')),' 条索引 · ',el('time','',data.catalog.date.substring(5)),' 更新');
@@ -299,12 +308,15 @@ $('run').onclick=()=>operate(async()=>{
 });
 
 // Render project Markdown as text and a small set of DOM elements. Raw HTML is never trusted.
+let docVersion;
 function syncDocs(target){
  // Navigation can precede the initial inventory response.
- if(docKey&&!data.docs.some(d=>d.key===docKey)){
-   docKey='';$('doc').replaceChildren()
+ const current=data.docs.find(d=>d.key===docKey);
+ if(docKey&&!current){
+   docKey='';docVersion=undefined;$('doc').replaceChildren()
  }
- if(page==='docs'&&(target||(!docKey&&data.docs.length)))loadDoc(target||data.docs[0]);
+ if(page==='docs'&&(target||(!docKey&&data.docs.length)||(current&&current.fileVersion!==docVersion)))
+   loadDoc(target||current||data.docs[0]);
  else docs()
 }
 function docs(){
@@ -367,7 +379,7 @@ function markdown(text,path){
  return frag
 }
 async function loadDoc(d){
- docKey=d.key;docs();
+ docKey=d.key;docVersion=d.fileVersion;docs();
  const bar=el('div','docbar');bar.append(el('h2','',d.name),folder(d));
  const article=$('doc');article.replaceChildren(bar);article.scrollTop=0;
  try{const file=await api('doc',{key:d.key});
@@ -407,8 +419,11 @@ window.addEventListener('message',async e=>{
  if(!data.catalog||e.source!==opened.get(data.catalog.key)?.contentWindow||
    e.data?.type!=='useForReview'||typeof e.data.path!=='string'||page!=='catalog')return;
  if(busy)return toast('请等当前检查结束后再选择蓝图。');
+ const choice=++catalogChoice,key=data.catalog.key;
+ const active=()=>choice===catalogChoice&&page==='catalog'&&data.catalog?.key===key;
  try{
-   const bp=await api('catalog-bp',{key:data.catalog.key,path:e.data.path});
+   const bp=await api('catalog-bp',{key,path:e.data.path});
+   if(!active())return;
    sources.bp={...bp,kind:'bp'};selectMode('bp');nav('home')
- }catch(err){toast(err.message)}
+ }catch(err){if(active())toast(err.message)}
 });

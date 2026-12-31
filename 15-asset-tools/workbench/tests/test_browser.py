@@ -85,6 +85,73 @@ class BrowserTests(unittest.TestCase):
           check(getComputedStyle(frame).colorScheme === 'light', 'light frame');
         """)
 
+    def test_catalog_selection_keeps_latest_request_and_respects_navigation(self):
+        self.check_workbench("""
+          const catalog = {key:'library', name:'Library', date:'2026-12-31 12:00', count:2};
+          take('list').reply({catalog, docs:[], tasks:[], reports:[]});
+          await tick();
+          const openCatalog = () => one('[data-nav=catalog]').click();
+          const choose = path => {
+            const source = one('#frames iframe').contentWindow;
+            window.dispatchEvent(new MessageEvent('message', {
+              source, data:{type:'useForReview',path}
+            }));
+            return take('catalog-bp');
+          };
+          openCatalog();
+          const first = choose('/Game/BP_A'), last = choose('/Game/BP_B');
+          last.reply({key:'B', path:'BP_B.uasset'});
+          await tick();
+          first.reply({key:'A', path:'BP_A.uasset'});
+          await tick();
+          check(one('#file').textContent.includes('BP_B.uasset'), 'older BP replaced selection');
+
+          openCatalog();
+          const abandoned = choose('/Game/BP_A');
+          one('[data-nav=tasks]').click();
+          openCatalog();
+          abandoned.reply({key:'A', path:'BP_A.uasset'});
+          await tick();
+          check(!one('#viewer').hidden, 'returning to catalog revived an old request');
+          one('[data-nav=home]').click();
+          one('#run').click();
+          const run = take('run');
+          check(run.args.kind === 'bp' && run.args.key === 'B', 'wrong BP sent to inspection');
+        """)
+
+    def test_refresh_changed_document_and_catalog_keeps_review_draft(self):
+        self.check_workbench("""
+          const list = (doc, cat) => ({
+            tasks:[], reports:[{key:'BP', name:'Bottle', kind:'bp', state:'pending'}],
+            catalog:{key:'library', date:'2026-12-31 12:00', count:2, fileVersion:cat},
+            docs:[{key:'doc', group:'Standards', name:'Overview', fileVersion:doc}]
+          });
+          const update = async value => {
+            one('#refresh').click();
+            take('list').reply(value);
+            await tick();
+          };
+          take('list').reply(list('a','1'));
+          await tick();
+          one('#recent button').click();
+          const review = one('#frames iframe');
+          one('[data-nav=docs]').click();
+          take('doc').reply({text:'Original', path:'overview.md'});
+          await tick();
+          await update(list('b','1'));
+          take('doc').reply({text:'Changed', path:'overview.md'});
+          await tick();
+          check(one('#doc').textContent.endsWith('Changed'), 'stale specification');
+          one('[data-nav=catalog]').click();
+          const first = one('#frames iframe:not([hidden])');
+          await update(list('b','1'));
+          check(first.isConnected, 'unchanged catalog unnecessarily reset');
+          await update(list('b','2'));
+          check(!first.isConnected && one('#frames iframe:not([hidden])'), 'stale catalog');
+          one('#opened button').click();
+          check(review.isConnected && !review.hidden, 'unsaved review frame was replaced');
+        """)
+
     def test_triangle_budget(self):
         self.check_workbench("""
           take('list').reply({docs:[], tasks:[], reports:[]});
