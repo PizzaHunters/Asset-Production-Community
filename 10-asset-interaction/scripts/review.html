@@ -363,8 +363,22 @@ function asset(){
  }
 }
 function match(c){return filter==="all"||filter==="pending"&&unfinished(c)||filter==="failed"&&c.status==="failed"}
+// 计数即时更新，离开当前项再隐藏，避免打断中文输入或同项内的操作。
+let pendingHide=null,pressing=false;
+function finishEdit(target){
+ if(!pendingHide||pendingHide.contains(target))return;
+ pendingHide.hidden=true;pendingHide=null;
+ $("empty").hidden=!!$("items").querySelector(".item:not([hidden])");
+}
+// 鼠标按下时焦点会先转移。等点击完成再收起，防止后面的按钮在松开前移位。
+document.addEventListener("pointerdown",()=>{pressing=true},true);
+document.addEventListener("pointerup",()=>{pressing=false},true);
+document.addEventListener("pointercancel",()=>{pressing=false},true);
+document.addEventListener("click",e=>finishEdit(e.target));
+document.addEventListener("focusin",e=>{if(!pressing)finishEdit(e.target)});
+$("items").addEventListener("focusout",e=>{if(!pressing&&!e.relatedTarget)finishEdit(null)});
 function applyFilter(next){
- filter=next;let first;
+ pendingHide=null;filter=next;let first;
  for(const [k,b] of filters)b.setAttribute("aria-pressed",k===filter);
  for(const [k,row] of rows){row.box.hidden=!match(record.checks[k]);if(!row.box.hidden&&!first)first=row.box}
  $("empty").hidden=!!first;if(first&&!Array.from(rows.values()).some(o=>!o.box.hidden&&o.box.open))first.open=true;
@@ -383,6 +397,11 @@ function facts(list,key,val,cls=""){
 function makeRow(item,i){
  const key=item.key,c=record.checks[key],interactive=key.startsWith("interaction.");
  const box=el("details","item"),summary=el("summary"),body=el("div","details"),badge=el("span","badge");
+ function changed(){
+  pendingHide=match(c)?null:box;
+  dirty=true;refresh();
+ }
+ box.ontoggle=()=>{if(!box.open&&pendingHide===box)finishEdit(null)};
  const chevron=icon("right");chevron.classList.add("chev");
  summary.append(el("span","num",String(i+1).padStart(2,"0")),el("strong","",item.label||key),el("span","type",interactive?"交互动作":"工程检查"),badge,chevron);
  const info=el("dl","facts");
@@ -393,13 +412,13 @@ function makeRow(item,i){
  const choices=el("div","row decision");choices.append(el("b","","实测结果"));choices.setAttribute("role","group");choices.setAttribute("aria-label",(item.label||key)+"实测结果");
  for(const [value,text] of Object.entries(statuses)){
   const label=el("label","choice"),radio=el("input");radio.type="radio";radio.name="check-"+i;radio.value=value;radio.checked=c.status===value;
-  radio.onchange=()=>{if(radio.checked){c.status=value;dirty=true;refresh()}};
+  radio.onchange=()=>{if(radio.checked){c.status=value;changed()}};
   label.append(radio,el("span","",text));choices.append(label);
  }
  if(items.length>1){const next=el("button","next","下一项");next.append(icon("right"));next.onclick=()=>jump(key);choices.append(next)}
  const actual=el("label","actual","实际现象");actual.append(el("span","hint","请记录操作过程、观察结果或复现条件"));
  const field=el("textarea");field.rows=2;field.placeholder="填写实测结果，若未通过请说明具体问题…";field.value=c.actual;
- field.oninput=()=>{c.actual=field.value;dirty=true;refresh()};actual.append(field);
+ field.oninput=()=>{c.actual=field.value;changed()};actual.append(field);
  body.append(info,choices,actual);box.append(summary,body);$("items").append(box);rows.set(key,{box,badge});
 }
 function refresh(){

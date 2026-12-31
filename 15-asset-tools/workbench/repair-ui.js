@@ -40,12 +40,15 @@ const repairButtons=(()=>{
      if(result.key){source=result;sourceRow()}
    }catch(e){error(e.message)}finally{lock(false)}
  }
- async function preview(r){
+ async function preview(r,button){
    if(locked||busy)return toast('请稍候，其他操作正在进行。');
+   // Each visit creates a new button, including when reopening the same report.
+   const current=()=>page===r.key&&button.isConnected&&!box.open;
+   button.disabled=true;put(button,'读取中…');
    try{
-     plan=await api('repair-preview',{key:r.key});
-     if(page!==r.key||box.open)return;
-     record=r;source=null;checks=[];error();
+     const result=await api('repair-preview',{key:r.key});
+     if(!current())return;
+     record=r;plan=result;source=null;checks=[];error();
      const boxList=$('fix-list'),manual=$('fix-manual');
      boxList.replaceChildren();manual.replaceChildren();
      put($('fix-sub'),r.name+' · '+plan.count+' 个参检文件'+(plan.skipped?' · 已排除 '+plan.skipped+' 项':''));
@@ -73,7 +76,8 @@ const repairButtons=(()=>{
      sourceRow();sync();
      apply.hidden=!checks.length;put($('fix-cancel'),checks.length?'取消':'关闭');
      box.showModal();box.querySelector('.fix-body').scrollTop=0
-   }catch(e){toast(e.message)}
+   }catch(e){if(current())toast(e.message)}
+   finally{button.disabled=false;put(button,'修复预览')}
  }
  apply.onclick=async()=>{
    if(locked||apply.disabled)return;
@@ -93,6 +97,6 @@ const repairButtons=(()=>{
  return r=>{
    const actions=$('actions');
    if(r.repaired)actions.append(btn('打开交付副本','text',()=>api('delivery',{key:r.key}).catch(e=>toast(e.message)),'box'));
-   const b=btn('修复预览','primary',()=>preview(r));b.id='repair-preview';actions.append(b)
+   const b=btn('修复预览','primary',()=>preview(r,b));b.id='repair-preview';actions.append(b)
  }
 })();

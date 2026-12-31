@@ -241,10 +241,10 @@ dialog .poster{aspect-ratio:auto;height:min(65vh,650px);margin-top:12px;border-r
 <section class="library" aria-label="资产目录">
 <div class="controls">
 <nav class="nav" id="nav" aria-label="资产范围"></nav>
-<form id="search" class="search" role="search">
-<div class="field"><svg><use href="#i-search"/></svg><input id="q" autocomplete="off" spellcheck="false" placeholder="搜索中文名、资产名或 UE 路径" aria-label="搜索中文名、资产名或 UE 路径"><kbd id="shortcut">/</kbd><button type="button" class="icon" id="clear" title="清空搜索" aria-label="清空搜索" hidden><svg><use href="#i-x"/></svg></button></div>
-<button class="primary">搜索</button>
-</form>
+<div id="search" class="search" role="search">
+<div class="field"><svg><use href="#i-search"/></svg><input id="q" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="搜索名称、组件或 UE 路径" aria-label="搜索中文名、资产名、组件、模板或 UE 路径"><kbd id="shortcut">/</kbd><button type="button" class="icon" id="clear" title="清空搜索" aria-label="清空搜索" hidden><svg><use href="#i-x"/></svg></button></div>
+<button type="button" class="primary" id="searchBtn">搜索</button>
+</div>
 <div class="facets"><strong>交互线索</strong><div id="options" class="options" role="group" aria-label="交互能力，同时满足已选条件"></div><button class="link" id="reset">重置</button></div>
 </div>
 <div class="tools row spread"><div class="row"><h2>检索结果</h2><span class="total" id="total" role="status"></span></div>
@@ -293,7 +293,7 @@ const fmtPath=s=>String(s||"").split("/").filter(Boolean).slice(-2,-1).join("");
 const thumbOf=v=>typeof v==="string"&&/^thumbs\/(?:[\w-]+\/)*[\w. -]+\.(?:png|jpe?g|webp|bmp)$/i.test(v)?v:"";
 const query=new URLSearchParams(location.hash.slice(1)),pageSize=24;
 const state={kind:Object.hasOwn(kinds,query.get("kind"))?query.get("kind"):"object",facets:new Set(),page:1,list:false,expanded:false,selected:null};
-let data,all=[],hits=[],labels=new Map(),noticeTimer,searchTimer,composing=false,originCard=null;
+let data,all=[],hits=[],labels=new Map(),noticeTimer,searchTimer,lastQuery="",composing=false,originCard=null;
 const collator=new Intl.Collator("zh-CN",{numeric:true,sensitivity:"base"});
 function notify(msg){$("notice").textContent=msg;$("notice").hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").hidden=true,2300)}
 function showEmpty(box,title,body,action=false){
@@ -307,8 +307,9 @@ function record(item,i){
 }
 function score(r,terms){
  if(!terms.length)return 0;
- if(!r.search)r.search=[fold(r.item.name),r.tags.map(fold),fold(r.item.path)];
- const [n,t,p]=r.search;let points=0;
+ if(!r.search)r.search=[fold(r.item.name),r.tags.map(fold),fold(r.item.path),
+  [...strings(r.item.components),...strings(r.item.templates)].map(fold)];
+ const [n,t,p,components]=r.search;let points=0;
  for(const word of terms){
   if(n===word)points+=120;
   else if(t.includes(word))points+=110;
@@ -316,6 +317,7 @@ function score(r,terms){
   else if(n.includes(word))points+=75;
   else if(t.some(x=>x.includes(word)))points+=60;
   else if(p.includes(word))points+=15;
+  else if(components.some(x=>x.includes(word)))points+=10;
   else return -1;
  }
  return points;
@@ -347,7 +349,8 @@ function filters(counts){
  if(state.facets.size>1)host.append(el("span","none","同时满足 "+state.facets.size+" 项"));
 }
 function run(){
- clearTimeout(searchTimer);const terms=[...new Set($("q").value.trim().split(/\s+/u).map(fold).filter(Boolean))];
+ clearTimeout(searchTimer);lastQuery=$("q").value;
+ const terms=[...new Set(lastQuery.trim().split(/\s+/u).map(fold).filter(Boolean))];
  $("clear").hidden=!$("q").value;$("shortcut").hidden=!$("clear").hidden;
  for(const b of $("nav").children)b.setAttribute("aria-pressed",state.kind===b.dataset.kind);
  const counts=new Map(),chosen=[...state.facets];hits=[];
@@ -389,11 +392,16 @@ function card(r){
  if(!r.keys.length)abilities.append(el("span","none ellipsis",isBP(a.kind)?"未提取到交互证据":a.cls));
  caption.append(head,sub,abilities);b.append(cover,kind,tick,caption);return b;
 }
-function page(num){
+function page(num,keepSelection=false){
  const n=Math.ceil(hits.length/pageSize),off=(num-1)*pageSize,rows=hits.slice(off,off+pageSize);
+ const selected=keepSelection?[...$("grid").children].indexOf(state.selected):-1;
  state.page=num;state.selected=null;$("results").scrollTop=0;$("grid").classList.toggle("list",state.list);
  $("grid").replaceChildren(...rows.map(card));$("empty").hidden=!!rows.length;
- if(rows.length)select(rows[0],$("grid").firstElementChild,false);
+ if(selected>=0&&rows[selected]){
+  state.selected=$("grid").children[selected];
+  state.selected.setAttribute("aria-pressed","true");
+  state.selected.scrollIntoView({block:"nearest"});
+ }else if(rows.length)select(rows[0],$("grid").firstElementChild,false);
  else {
   showEmpty($("empty"),"没有匹配的资产","可减少关键词，取消交互能力筛选，或切换至所有资产。",true);
   $("detail").replaceChildren(el("div","empty","选择一项资产查看详情"));$("pending").hidden=true;
@@ -461,18 +469,29 @@ function mount(){
  for(const key of (query.get("ability")||"").split(","))if(labels.has(key.trim()))state.facets.add(key.trim());
  if(!all.length){showEmpty($("empty"),"索引为空","请检查资产来源并重新生成索引。");return}
  nav();run();
- $("search").onsubmit=e=>{e.preventDefault();run()};
- $("q").oncompositionstart=()=>composing=true;
- $("q").oncompositionend=()=>{composing=false;run()};
- $("q").oninput=()=>{if(!composing){clearTimeout(searchTimer);searchTimer=setTimeout(run,130)}};
+ // 工作台的嵌入页面禁用表单提交，按钮和回车都直接执行本地检索。
+ $("searchBtn").onclick=()=>{if(!composing)run()};
+ $("q").onkeydown=e=>{
+  if(e.key==="Enter"&&!composing&&!e.isComposing&&e.keyCode!==229){e.preventDefault();run()}
+ };
+ $("q").addEventListener("compositionstart",()=>{composing=true;clearTimeout(searchTimer)});
+ $("q").addEventListener("compositionend",()=>{composing=false;run()});
+ $("q").oninput=e=>{
+  clearTimeout(searchTimer);
+  if(!composing&&!e.isComposing&&$("q").value!==lastQuery)searchTimer=setTimeout(run,130)
+ };
  $("clear").onclick=()=>{$("q").value="";run();$("q").focus()};
  $("reset").onclick=reset;$("sort").onchange=run;
- for(const [id,list] of [["gridBtn",false],["listBtn",true]])$(id).onclick=()=>{state.list=list;$("gridBtn").setAttribute("aria-pressed",!list);$("listBtn").setAttribute("aria-pressed",list);page(state.page)};
+ for(const [id,list] of [["gridBtn",false],["listBtn",true]])$(id).onclick=()=>{
+  if(state.list===list)return;
+  state.list=list;$("gridBtn").setAttribute("aria-pressed",!list);$("listBtn").setAttribute("aria-pressed",list);
+  page(state.page,true)
+ };
  $("closeAside").onclick=$("shade").onclick=closeAside;
  $("closeView").onclick=()=>$("viewer").close();
  media.addEventListener("change",()=>{if(!media.matches)closeAside()});
  document.addEventListener("keydown",e=>{
-  if(e.isComposing||$("viewer").open)return;
+  if(composing||e.isComposing||$("viewer").open)return;
   if(e.key==="Escape"){if(document.body.classList.contains("drawer"))closeAside();else if(document.activeElement===$("q"))$("clear").click()}
   if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==$("q")){e.preventDefault();closeAside();$("q").focus();$("q").select()}
  })

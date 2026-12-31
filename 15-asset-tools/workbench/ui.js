@@ -92,13 +92,13 @@ function show(id){
  document.body.classList.toggle('view',id==='viewer');$('back').hidden=id!=='viewer';
  window.scrollTo(0,0)
 }
-function nav(id){
+function nav(id,documentToOpen){
  if(id==='catalog'){
    if(!data.catalog)return toast('尚未建立本地索引，请查阅资产检索说明。');
    return view({...data.catalog,name:'TongSIM 资产检索',kind:'catalog'})
  }
  show(id);page=id;put($('title'),pages[id]);$('title').title='';mark();
- if(id==='docs'&&!docKey&&data.docs.length)loadDoc(data.docs[0]);
+ if(id==='docs')syncDocs(documentToOpen)
 }
 function mark(){
  document.querySelectorAll('[data-nav],#opened button').forEach(n=>{
@@ -121,7 +121,10 @@ function view(r){
  if(!opened.has(r.key)){
    const frame=el('iframe');frame.title=r.name;
    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals');
-   frame.src='view/'+r.key+'/index.html';$('frames').append(frame);
+   $('frames').append(frame);
+   // Resolve the inherited scheme before the embedded page first reads matchMedia.
+   void getComputedStyle(frame).colorScheme;
+   frame.src='view/'+r.key+'/index.html';
    opened.set(r.key,frame);
    if(!cat){
      if(!$('opened').children.length)$('opened').append(el('div','section','已打开'));
@@ -241,7 +244,7 @@ $('nameCheck').onclick=runNames;
 async function refresh(){
  data=await api('list');
  put($('rc'),data.reports.length);put($('tc'),data.tasks.length);
- reportList($('recent'),data.reports.slice(0,5));records();tasks();docs();
+ reportList($('recent'),data.reports.slice(0,5));records();tasks();syncDocs();
  if(data.catalog)$('catalogInfo').replaceChildren(el('strong','',data.catalog.count.toLocaleString('zh-CN')),' 条索引 · ',el('time','',data.catalog.date.substring(5)),' 更新');
  else put($('catalogInfo'),'暂未建立本地索引');
  $('goCatalog').disabled=!data.catalog
@@ -282,12 +285,13 @@ function pick(kind){
 }
 $('pick').onclick=()=>pick(mode);$('pickFolder').onclick=()=>pick('folder');$('custom').onclick=()=>pick('task');
 $('run').onclick=()=>operate(async()=>{
- const s=sources[mode],qc=mode==='qc';
+ const s=sources[mode],qc=mode==='qc',limit=$('limit');
  if(!s)throw Error(qc?'请先选择待检资产。':'请先选择要验收的蓝图。');
- if(qc&&!$('limit').checkValidity())throw Error('三角面上限请填写正整数，或留空。');
+ // operate() disables the controls, so checkValidity() would skip this input.
+ if(qc&&(!limit.validity.valid||!/^\d{0,12}$/.test(limit.value)))throw Error('三角面上限请填写不超过 12 位的正整数，或留空。');
  if(qc&&s.kind==='qc'&&$('pbr').checked)throw Error('完整 PBR 检查需要选择交付文件夹。');
  put($('run').lastElementChild,qc?'正在质检…':'正在生成…');
- const result=await api('run',{kind:mode,key:s.key,task:$('task').value,limit:qc?$('limit').value:'',pbr:qc&&$('pbr').checked});
+ const result=await api('run',{kind:mode,key:s.key,task:$('task').value,limit:qc?limit.value:'',pbr:qc&&$('pbr').checked});
  await refresh();
  const report=data.reports.find(r=>r.key===result.key);
  if(!report)throw Error('已生成报告，暂未加入列表。位置为 '+result.path);
@@ -295,6 +299,14 @@ $('run').onclick=()=>operate(async()=>{
 });
 
 // Render project Markdown as text and a small set of DOM elements. Raw HTML is never trusted.
+function syncDocs(target){
+ // Navigation can precede the initial inventory response.
+ if(docKey&&!data.docs.some(d=>d.key===docKey)){
+   docKey='';$('doc').replaceChildren()
+ }
+ if(page==='docs'&&(target||(!docKey&&data.docs.length)))loadDoc(target||data.docs[0]);
+ else docs()
+}
 function docs(){
  const box=$('doclist');box.replaceChildren();let group='';
  data.docs.filter(d=>match(d.group+' '+d.name,$('dquery').value)).forEach(d=>{
@@ -359,8 +371,8 @@ async function loadDoc(d){
  const bar=el('div','docbar');bar.append(el('h2','',d.name),folder(d));
  const article=$('doc');article.replaceChildren(bar);article.scrollTop=0;
  try{const file=await api('doc',{key:d.key});
-   if(docKey===d.key)article.append(markdown(file.text,file.path))
- }catch(e){if(docKey===d.key)article.append(el('p','note',e.message))}
+   if(bar.isConnected)article.append(markdown(file.text,file.path))
+ }catch(e){if(bar.isConnected)article.append(el('p','note',e.message))}
 }
 function search(){
  const box=$('results'),q=$('q').value;box.replaceChildren();
@@ -375,7 +387,7 @@ function search(){
  add('资产检索','工具','box',()=>nav('catalog'),'素材 资产库');
  data.reports.forEach(r=>add(r.name,'检查记录',r.kind==='bp'?'nodes':'scan',()=>view(r),r.detail));
  data.tasks.forEach(t=>add(t.name,'生产任务','task',()=>{nav('tasks');[...$('tasklist').children][data.tasks.indexOf(t)].scrollIntoView()},t.id));
- data.docs.forEach(d=>add(d.name,d.group,'book',()=>{$('dquery').value='';nav('docs');loadDoc(d)}));
+ data.docs.forEach(d=>add(d.name,d.group,'book',()=>{$('dquery').value='';nav('docs',d)}));
  if(!box.children.length)box.append(el('div','emptylist','没有找到匹配项。'))
 }
 $('q').oninput=search;
